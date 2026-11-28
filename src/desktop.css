@@ -1,0 +1,12 @@
+/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. Proprietary software; no open-source license. Third-party materials remain subject to their own terms. */
+/* Center fits; overflow remains reachable from left to right. */
+#bookPreview,#bookPreview.ink-zoom{gap:16px;flex-wrap:nowrap;justify-content:safe center;align-items:flex-start;max-width:100%;min-width:0;scrollbar-width:auto;overscroll-behavior-x:contain}
+#bookPreview.stack,#bookPreview.ink-zoom.stack{align-items:safe center;justify-content:flex-start;flex-direction:column}
+#bookPreview.flow{display:block}#bookPreview .page-shell{flex-shrink:0}
+.d11-precision label{display:flex;justify-content:space-between;align-items:center}.d11-precision select{font:inherit;padding:5px}.d11-pan{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.d11-pan button{padding:6px 2px;font-size:12px}
+@media(min-width:900px){.p9-book .layout{max-width:none}.p9-book .main{max-width:none;box-sizing:border-box}.p9-book.ink-active .layout{margin-right:280px;width:calc(100% - 280px);max-width:none}.p9-book.ink-active .main{padding-bottom:90px!important}.p9-dock.ink-toolbar{left:auto;right:12px;top:12px;bottom:auto;max-height:calc(100dvh - 82px);width:256px;max-width:256px;border-radius:18px;padding:12px;gap:9px}.p9-dock .p9-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.p9-dock .p9-fav-row{grid-template-columns:1fr}.p9-dock .p9-color-row{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.p9-dock .t9-modes{grid-template-columns:repeat(2,1fr)}.p9-book .p9-launcher{left:auto;right:14px;bottom:12px}.p9-book.ink-active .r5-pager{bottom:12px;margin-bottom:0}.p9-book .r5-pager{bottom:12px}}
+@media(max-width:899px){.p9-dock.ink-toolbar{width:calc(100% - 16px);max-width:460px;max-height:42dvh;left:50%;transform:translateX(-50%)}.p9-book.ink-active .r5-pager{position:relative;bottom:auto}.p9-book.ink-active .main{padding-bottom:calc(110px + var(--p9-dock-height,300px))!important}}
+@media print{.p9-book.ink-active .layout{margin:0!important;width:auto!important}}
+.c11-panel input{display:block;width:100%;max-width:650px;margin:.5rem 0;padding:10px}.c11-panel .tools{flex-wrap:wrap}.c11-panel #c11files{display:grid;gap:6px}.c11-panel #c11files button{text-align:left;overflow-wrap:anywhere}
+
+.brand .logo{overflow:hidden;background:#f7f1e4;flex-shrink:0}.brand .logo:before{display:none}.brand .logo img{width:100%;height:100%;object-fit:contain}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "works": [
+    {
+      "id": "mein-studienheft-v1",
+      "title": "Mein Studienheft",
+      "kind": "Studiennotizen",
+      "language": "de",
+      "license": "Eigene Texte",
+      "source": "Eigene Sammlung",
+      "chapters": [
+        {
+          "id": "1",
+          "title": "Glaube und Gnade",
+          "sections": [
+            {
+              "id": "1",
+              "title": "Studienfrage",
+              "text": "Wie wird der Glaube in Epheser 2 beschrieben?",
+              "refs": [
+                "Eph:2:8",
+                "Eph:2:9",
+                "Johannes 1,1"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

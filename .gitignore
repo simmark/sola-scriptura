@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.sqlite
+*.db
+*.docx
+*Bekenntnisse-Import*.json
+*sicherung*.json
+private-data/
+_pages/

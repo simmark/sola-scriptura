@@ -1,0 +1,10 @@
+/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. Proprietary software; no open-source license. Third-party materials remain subject to their own terms. */
+/* Keep verse text full width; notes occupy a separate row, never another flex column. */
+#verses>.verse{display:grid;grid-template-columns: minmax(20px,auto) minmax(0,1fr);align-items:start;min-width:0}
+#verses>.verse>.vtext,#verses>.parallelrow>.vtext{min-width:0;position:relative;isolation:isolate;overflow:visible;overflow-wrap:break-word}
+#verses>.verse>.ink-study-list{grid-column:2/-1;min-width:0;margin:0 0 8px}
+#verses>.parallelrow>.ink-study-list{grid-column:2/-1;min-width:0;margin:0 0 8px}
+.ink-readtext>.ink-layer{overflow:hidden;pointer-events:none;z-index:1}
+.ink-study-list summary,.wl7-inknotes summary{font:12px/1.5 system-ui;color:var(--accent);padding:7px 0;cursor:pointer}
+.ink-note{max-width:100%;min-width:0;overflow:hidden;font:14px/1.5 system-ui}.ink-note .ink-caption{overflow-wrap:anywhere}.ink-note svg{max-width:100%}.a8-actions{display:flex;flex-wrap:wrap;gap:6px}.a8-actions button{font:12px system-ui;min-height:32px}
+@media(max-width:800px){#verses>.verse{grid-template-columns:24px minmax(0,1fr);column-gap:8px;row-gap:2px}.ink-study-list{width:100%}.ink-toolbar{max-height:42dvh;overflow:auto}.ink-row button{flex-shrink:0}.ink-note{padding:8px}.ink-note svg{max-height:130px}}

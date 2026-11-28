@@ -1,0 +1,8 @@
+SOLA SCRIPTURA — PROPRIETARY SOFTWARE NOTICE
+Copyright © 2026 Simon Mark. All rights reserved, to the extent applicable law recognizes such rights.
+
+This project is not licensed as open-source software. The rights holder permits use of the published application for its intended purpose, including technically necessary browser copies, local PWA installation, and personal data export. No general permission is granted to redistribute, republish, sell, sublicense or create and distribute derivative versions of the proprietary application code or branding without prior written permission. Statutory rights and applicable platform terms remain unaffected. Authorized project collaborators may work within their granted permissions.
+
+Third-party code, Bible translations, historical works, translations, introductions and other data are not claimed as proprietary by this notice. Their respective copyright and license terms apply. Public-domain material remains public domain. This notice does not override any third-party license, mandatory legal exception, or GitHub Terms of Service.
+
+The application is provided as a development preview, without a guarantee of availability, accuracy or preservation of personal data, to the extent permitted by applicable law. Back up your personal notes regularly.
