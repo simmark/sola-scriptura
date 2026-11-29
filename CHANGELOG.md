@@ -1,0 +1,7 @@
+# 12.1 RC · 29. November 2026
+
+- Das mobile Stiftstudio wechselt zwischen geschlossen, kompakt und erweitert. Der Lesebereich besitzt einen eigenen Scrollbereich. Werkzeugfarbe, Favoriten, Eingabemodus, Undo, Redo und der Zugriff auf Zusatzwerkzeuge bleiben verfügbar.
+- Die Desktopansicht passt Einzelseiten und Doppelseiten in Höhe und Breite ein. Der Buchsatz teilt lange Absätze mit stabilen Zeichenpositionen. Pointer-Abbruch rollt laufende Eingaben zurück. Stiftzüge speichern Druckwerte, sofern der Browser sie liefert.
+- Persönliche Stiftzüge werden einmalig aus dem bisherigen Speicher übernommen und in IndexedDB je Objekt geschrieben. Die Wiederherstellung der Sicherungsformate 5 und 7 protokolliert ausstehende Einstellungsänderungen.
+- Die Bibliothek unterstützt ConfConv-Absätze, Android-JSON-Export, WordPress-Artikel und optionale Themenhefte. Neue Such- und Sammlungsfilter verbinden Werke und Bibelstellen. Browser-Zurück stellt Ansichten und benannte Stellen wieder her.
+- Der Service Worker hält Versionen je App-Pfad getrennt. Der Download kann nach der laufenden Buchgruppe angehalten und später fortgesetzt werden.

@@ -6,7 +6,7 @@ with sync_playwright() as p:
  b=launch(p)
  page=b.new_page(viewport={'width':393,'height':850})
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- 
+
  open_app(page)
  page.wait_for_timeout(250)
  page.evaluate("primary='luth1912'; pos={id:'John',c:1}; compare=false; bookPrefs.scope='chapter';bookPrefs.view='page';go('book')")
