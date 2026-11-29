@@ -43,3 +43,6 @@ Echter geräteübergreifender Offline-first-Abgleich benötigt revisionsbasierte
 - `python tests/test_annotations.py`: Kreis, Linie, versübergreifende Marker und Umbruch.
 - `python tests/test_creeds.py /PFAD/Bekenntnisse-Import-v10.json`: 25 Werke, 1441 Abschnitte, Suche, Korrektur und Referenzen.
 - Alle vier Browser-Isolationstests bestanden. `test_offline.py` blockiert durch ERR_BLOCKED_BY_ADMINISTRATOR. Speicherung in Isolationstests simuliert. Kein reales S-Pen-/Google-Konto getestet.
+
+## GitHub-Stand
+Die App-Module und das PWA-Manifest wurden auf `main` übernommen. Die Original-Browserregressionstests befinden sich zunächst im lokalen v11.1-ZIP-Paket; der GitHub-Workflow prüft die JavaScript-Syntax und die statische PWA-Dateivollständigkeit. Die App-Icons wurden für den Transfer farbreduziert; das eingebettete Logo der Oberfläche blieb unverändert. Pages muss einmalig in den Repository-Einstellungen aktiviert werden. Vor Veröffentlichung die Hinweise zu Textrechten und Datenschutz beachten.
