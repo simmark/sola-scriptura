@@ -1,0 +1,37 @@
+{
+  "format": "sola-scriptura-study",
+  "schema": 1,
+  "renderer": "13.0",
+  "units": "CSS-px; UTF-16",
+  "keys": ["Ps:2:7"],
+  "strokes": [],
+  "objects": [
+    {
+      "id": "example-ps2-7-observation",
+      "type": "comment",
+      "ownerKey": "Ps:2:7",
+      "version": "luth1912",
+      "layer": "",
+      "category": "Beobachtung",
+      "title": "Sohn",
+      "text": "Zum Vergleich Hebräer 1,5 in derselben Ausgabe öffnen.",
+      "notebook": "Psalmstudium",
+      "tags": ["König"],
+      "created": 0,
+      "updated": 0
+    },
+    {
+      "id": "example-ps2-7-link",
+      "type": "xref",
+      "ownerKey": "Ps:2:7",
+      "version": "luth1912",
+      "layer": "",
+      "category": "Zitat",
+      "title": "Hebräer 1,5",
+      "text": "Eigener Querverweis, Beispieldatensatz.",
+      "targets": [{"start": ["Heb", 1, 5]}],
+      "color": "#856224"
+    }
+  ],
+  "notes": {}
+}

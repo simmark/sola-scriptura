@@ -56,7 +56,7 @@ with sync_playwright() as p:
         pg.evaluate('(z)=>inkZoom6(z)',z);pg.evaluate("d11Pan('right')")
         assert pg.evaluate("Math.abs($('bookPreview').scrollWidth-$('bookPreview').clientWidth-$('bookPreview').scrollLeft)<2")
         pg.evaluate("d11Pan('left')");assert pg.evaluate("$('bookPreview').scrollLeft===0")
-    pg.evaluate("inkZoom6(1);window.print=()=>{};printBook()");pg.emulate_media(media='print')
-    assert pg.locator('#bookPrint .r5-sheet').count()>1 and not pg.locator('#inkToolbar6').is_visible()
+    pg.evaluate("inkZoom6(1);window.print=()=>{};printStudy('range',true)");pg.emulate_media(media='print')
+    assert pg.locator('.study-print-ready .r5-sheet').count()>1 and not pg.locator('#inkToolbar6').is_visible()
     assert not errors,errors
     print(json.dumps(geometry,ensure_ascii=False));browser.close()

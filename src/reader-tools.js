@@ -3,6 +3,7 @@ const handheldDock = matchMedia('(max-width: 899px)');
 let paletteView = 'closed';
 
 function readerScrollSurface() {
+  if(verseFocus)return $('vf-viewport');
   return handheldDock.matches && page === 'book' ? document.querySelector('.layout') : window;
 }
 
@@ -45,7 +46,9 @@ inkToolbar6 = function() {
   if(paletteView==='expanded')renderFullPalette();else preparePalette();
   const panel = $('inkToolbar6');
   if(page==='book' && panel.hidden && P9.selectedVerse){
-    for(const [label,action] of [['Notiz',openSelectedNote],['Studium',studySelectedVerse]]){
+    const actions= [['Notiz',openSelectedNote],['Vers bearbeiten',()=>openVerseFocus(P9.selectedVerse)],['Studium',studySelectedVerse]];
+    if(studyReferenceRows(P9.selectedVerse).length)actions[2]=['Verweise',()=>openStudyMargin(P9.selectedVerse)];
+    for(const [label,action] of actions){
       const button=document.createElement('button');button.className='verse-action';button.textContent=label;button.onclick=action;$('p9Launcher').append(button);
     }
   }

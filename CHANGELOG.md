@@ -1,3 +1,11 @@
+# 13.0 RC · 29. November 2026
+
+- Vers-Fokus mit eigener Schreibfläche und versgebundenen Handschriftgruppen.
+- Wortgenaue Klammern, Pfeile und Kontextanker. Editierbare Gruppen mit Originalansicht, Zuordnung, Lasso und Undo.
+- Mehrere persönliche Kommentare und Verweise pro Vers. Anklickbare Randstellen, Vorschau und Rückverweise.
+- Persönliche Studienausgaben mit gesonderter Annotationsebene, fixiertem Satz und eingefrorenen Originalbildern.
+- Vorgerenderter A4/A5-Export, PNG/JPEG/SVG, editierbarer Austausch und Vollsicherung Schema 13. Frühere Sicherungen bleiben einlesbar.
+
 # 12.1 RC · 29. November 2026
 
 - Das mobile Stiftstudio wechselt zwischen geschlossen, kompakt und erweitert. Der Lesebereich besitzt einen eigenen Scrollbereich. Werkzeugfarbe, Favoriten, Eingabemodus, Undo, Redo und der Zugriff auf Zusatzwerkzeuge bleiben verfügbar.

@@ -20,9 +20,10 @@ collection=function(){
     for(const [value,title] of choices)node.add(new Option(title,value));
     node.value=collectionFilters[key];node.onchange=()=>{collectionFilters[key]=node.value;drawNotes();};filters.append(node);
   }
-  const fields=Object.values(notes);
-  select('type','Alle Arten',[['text','Textnotizen'],['star','Lesezeichen'],['color','Farbmarkierungen'],['ink','Handschrift']]);
-  const keys=new Set([...Object.keys(notes),...ink6.map(s=>s.key)]);
+  const currentRows=[...studyObjects.values()].filter(r=>r.ownerKey&&(r.layer||'')===studyLayer);
+  const fields=[...Object.values(notes),...currentRows];
+  select('type','Alle Arten',[['text','Textnotizen'],['star','Lesezeichen'],['color','Farbmarkierungen'],['ink','Handschrift'],['comment','Kommentare'],['xref','Parallelstellen']]);
+  const keys=new Set([...Object.keys(notes),...ink6.map(s=>s.key),...currentRows.map(r=>r.ownerKey)]);
   select('source','Alle Bücher und Werke',[...new Set([...keys].map(k=>k.split(':')[0]))].map(id=>[id,B[id]?.name||id]));
   select('notebook','Alle Notizbücher',[...new Set(fields.map(n=>n.notebook).filter(Boolean))].sort().map(k=>[k,k]));
   select('tag','Alle Tags',[...new Set(fields.flatMap(n=>Array.isArray(n.tags)?n.tags:[]))].sort().map(k=>[k,k]));
@@ -33,18 +34,20 @@ collection=function(){
 };
 function drawNotes(){
   const f=collectionFilters,byKey=new Map();
-  for(const stroke of ink6){
+  for(const stroke of ink6.filter(s=>(s.studyLayer||'')===studyLayer)){
     if(!byKey.has(stroke.key))byKey.set(stroke.key,[]);
     byKey.get(stroke.key).push(stroke);
   }
-  const keys=new Set([...Object.keys(notes),...byKey.keys()]);
+  const keys=new Set([...Object.keys(notes),...byKey.keys(),...[...studyObjects.values()].map(r=>r.ownerKey).filter(Boolean)]);
   const out=$('noteResults');out.replaceChildren();let count=0;
   for(const k of keys){
     const n=notes[k]||{},strokes=byKey.get(k)||[];
-    const types={text:!!n.note,star:n.star,color:n.color,ink:strokes.length};
-    if(f.source&&k.split(':')[0]!==f.source||f.type&&!types[f.type]||f.notebook&&n.notebook!==f.notebook||f.tag&&!n.tags?.includes(f.tag))continue;
+    const comments=studyRows(k,'comment'),links=studyRows(k,'xref').filter(r=>r.ownerKey===k),objects=[...comments,...links];
+    const types={text:!!n.note,star:n.star,color:n.color,ink:strokes.length,comment:comments.length,xref:links.length};
+    if(!notes[k]&&!strokes.length&&!objects.length)continue;
+    if(f.source&&k.split(':')[0]!==f.source||f.type&&!types[f.type]||f.notebook&&n.notebook!==f.notebook&&!objects.some(r=>r.notebook===f.notebook)||f.tag&&!n.tags?.includes(f.tag)&&!objects.some(r=>r.tags?.includes(f.tag)))continue;
     if(f.color&&n.color!==f.color&&!strokes.some(s=>s.color===f.color))continue;
-    if(f.since&&Math.max(n.updated||0,...strokes.map(s=>s.created||0))<Date.now()-Number(f.since)*86400000)continue;
+    if(f.since&&Math.max(n.updated||0,...strokes.map(s=>s.created||0),...objects.map(r=>r.updated||0))<Date.now()-Number(f.since)*86400000)continue;
     count++;
     const entry=document.createElement('article');entry.className='panel';
     const title=document.createElement('h3');title.textContent=ref(k)+(n.star?' ★':'');entry.append(title);
@@ -61,6 +64,7 @@ function drawNotes(){
       const details=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Handschrift · '+strokes.length;
       details.append(sum);details.ontoggle=()=>{if(details.open&&details.children.length===1)inkNotes6(k,details);};entry.append(details);
     }
+    if(objects.length)renderStudyCards(k,entry,false);
     out.append(entry);
   }
   $('noteCount').textContent=count+(count===1?' Stelle':' Stellen');

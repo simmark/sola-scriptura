@@ -17,5 +17,5 @@ with sync_playwright() as p:
  assert page.evaluate("(()=>{let [a,b]=[...document.querySelectorAll('#bookPreview .page-shell')].map(e=>e.getBoundingClientRect());return Math.abs(a.top-b.top)<1&&a.right<b.left&&b.right<=$('bookPreview').getBoundingClientRect().right+1})()")
  page.screenshot(path=str(OUT/'Doppelseite-Test.png'))
  print(page.evaluate("[...document.querySelectorAll('#bookPreview .page-shell')].map(e=>e.getBoundingClientRect().toJSON())"));page.evaluate("inkZoom6(3);d11Pan('right')");assert page.evaluate("$('bookPreview').scrollLeft>0");page.evaluate("d11Pan('center')");assert page.evaluate("Math.abs($('bookPreview').scrollLeft-($('bookPreview').scrollWidth-$('bookPreview').clientWidth)/2)<2")
- page.evaluate("inkToggle6(false);go('settings')");assert page.get_by_text('Google Drive · Sicherungen',exact=True).count()==1;assert page.evaluate('c11Snapshot().schema')==7
+ page.evaluate("inkToggle6(false);go('settings')");assert page.get_by_text('Google Drive · Sicherungen',exact=True).count()==1;assert page.evaluate('c11Snapshot().schema')==13
  print('errors',errors);assert not errors;b.close()
