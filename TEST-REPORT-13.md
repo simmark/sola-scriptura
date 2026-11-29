@@ -61,3 +61,11 @@ Optional setzt `BROWSER_EXECUTABLE` einen bestehenden Chromium-Pfad. Die volle B
 4. Schrift auf 14 und 17 ändern. Die Wortmarkierung prüfen. Über das Randzeichen die freie Gruppe und ihre Originaldarstellung öffnen.
 5. Eine Parallelstelle am Rand öffnen, zur Stelle springen und zurück. Anschließend A5 als PDF speichern. Auf der zweiten Seite des Prüfbeispiels stehen Handschrift und Kommentare.
 6. Auf dem Handy in Querformat rotieren, die Bildschirmtastatur öffnen und Android-Zurück betätigen. Danach in den Flugmodus wechseln und aus derselben PWA erneut öffnen.
+
+## Nachprüfung 13.1 · Johannes 4
+
+Das Fehlerbild zeigte Randverweise der linken Spalte rechts auf Blatt 1 und beim PNG eine Fußzeile im Textbereich. Kreise und Linien lagen im Bild auf anderen Wörtern als in der Leseansicht. Die Rasterisierung hatte selektiv berechnete CSS-Eigenschaften kopiert. Im Bild wurden damit Zeilen anders umbrochen, obwohl die Stiftebene weiterhin die Positionen aus der ursprünglichen Seite verwendete.
+
+Der Browser-Test `tests/test_print_margins.py` lädt Johannes 4 (Elberfelder 1905) als A5-Doppelsatz. Er prüft Außenränder, Reihenfolge zweier Themen am linken Vers, nummerierte Zielstellen, Vorschau sowie eine einzige Pfeilspitze unter dem letzten Textfragment. Er vergleicht die Position von Fußzeile, Spalten und Versfragmenten der Exportvorlage mit dem SVG-Inhalt und vergleicht die Pfade der Stiftebene. Danach lädt er das PNG in 1.748 × 2.480 Pixeln bei 300 dpi über die Oberfläche herunter und erzeugt das PDF. Beide PDF-Seiten und die PNG-Beispiele wurden visuell geprüft. Der Prüfablauf unterstützt auch die einzeln geöffnete Standalone-Datei über `--standalone`.
+
+Vorhandene Referenz- und Markierungsdaten werden weitergelesen. Bereits als PNG ausgegebene Seiten und eingefrorene Originale behalten ihren gespeicherten Stand. Ein neuer Export aus der editierbaren Seite verwendet die korrigierte Geometrie.

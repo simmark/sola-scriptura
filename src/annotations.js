@@ -46,7 +46,39 @@ function a8Target(s,e){
   return t&&target?resolveStudyTarget(target,t.text):null;
 }
 function a8Lines(rects){let out=[];for(let r of rects){let l=out.find(l=>Math.abs(l.y-r.y)<Math.max(l.h,r.h)*.45&&r.x<=l.x+l.w+4&&r.x+r.w>=l.x-4);if(l){let end=Math.max(l.x+l.w,r.x+r.w);l.x=Math.min(l.x,r.x);l.w=end-l.x;l.h=Math.max(l.h,r.h)}else out.push({...r})}return out}
-function a8Shapes(s,e,b){let t=a8Target(s,e);if(!t)return [];let out=[];for(let a of t.ranges)for(let r of a8Lines(a8Rects(e,b,a.start,a.end))){let x=r.x,y=r.y,w=r.w,h=r.h,mode=s.semantic.mode,pts=[];if(mode==='highlight')pts=[[x,y+h*.53],[x+w,y+h*.53]];else if(mode==='circle'){let pad=Math.max(1,h*.07),rx=w/2+pad,ry=h*.53+pad;for(let i=0;i<=48;i++){let z=i*Math.PI*2/48;pts.push([x+w/2+rx*Math.cos(z),y+h*.5+ry*Math.sin(z)])}}else if(['brace-up','brace-down','arrow'].includes(mode)){pts=studyShape(mode,x,y,w,h);}else if(mode==='wave'){let step=Math.max(1,h*.1);for(let i=0;i<=Math.ceil(w/step);i++){let dx=Math.min(w,i*step);pts.push([x+dx,y+h*.94+Math.sin(dx/(h*.14))*h*.07])}}else pts=[[x,y+h*.94],[x+w,y+h*.94]];out.push({pts,width:mode==='highlight'?Math.min(h*.78,Math.max(h*.35,s.width*h/(s.font||h))):Math.max(.7,Math.min(h*.19,s.width*h/(s.font||h)))})}return out}
+function a8Shapes(s,e,b){
+  const target=a8Target(s,e);
+  if(!target)return [];
+  const mode=s.semantic.mode,out=[],text=a8Text(e);
+  for(const range of target.ranges){
+    const lines=a8Lines(a8Rects(e,b,range.start,range.end));
+    // The arrow ends at the last selected piece of text, including across a page break.
+    const terminal=range.end<=text.start+text.visible.length;
+    const rtl=getComputedStyle(e).direction==='rtl';
+    for(const [i,{x,y,w,h}] of lines.entries()){
+      let pts;
+      if(mode==='highlight')pts=[[x,y+h*.53],[x+w,y+h*.53]];
+      else if(mode==='circle'){
+        const pad=Math.max(1,h*.07),rx=w/2+pad,ry=h*.53+pad;
+        pts=Array.from({length:49},(_,j)=>{
+          const z=j*Math.PI/24;
+          return [x+w/2+rx*Math.cos(z),y+h*.5+ry*Math.sin(z)];
+        });
+      }else if(mode==='arrow'){
+        pts=studyShape(mode,x,y,w,h,{head:terminal&&i===lines.length-1,rtl});
+      }else if(mode==='brace-up'||mode==='brace-down')pts=studyShape(mode,x,y,w,h);
+      else if(mode==='wave'){
+        const step=Math.max(1,h*.1);
+        pts=Array.from({length:Math.ceil(w/step)+1},(_,j)=>{
+          const dx=Math.min(w,j*step);return [x+dx,y+h*.94+Math.sin(dx/(h*.14))*h*.07];
+        });
+      }else pts=[[x,y+h*.94],[x+w,y+h*.94]];
+      const width=mode==='highlight'?Math.min(h*.78,Math.max(h*.35,s.width*h/(s.font||h))):Math.max(.7,Math.min(h*.19,s.width*h/(s.font||h)));
+      out.push({pts,width});
+    }
+  }
+  return out;
+}
 function a8Draw(svg,s,e,b){for(let a of a8Shapes(s,e,b))inkPath6(svg,{...s,tool:s.semantic.mode==='highlight'?'marker':'pen'},a.pts,a.width)}
 const a8OldFor=inkFor6;inkFor6=function(k){return ink6.filter(s=>s.key===k||s.semantic?.targets?.some(t=>t.key===k))};
 const a8OldPoints=inkPoints6;inkPoints6=function(s,e,b,exact){if(e.closest('.vf-sheet')&&s.geometry?.focus&&!s.semantic)return stageInkPoints(s).map(p=>[p[0]+(s.display?.x||0),p[1]+(s.display?.y||0)]);

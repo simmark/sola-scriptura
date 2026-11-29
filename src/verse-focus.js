@@ -123,7 +123,8 @@ function renderStudyCards(key,el,allowFocus=true){
         const refs=(row.targets||[]).map(labelStudyTarget).join(' ');
         if(![row.title,row.text,row.notebook,row.tags?.join(' '),refs].join(' ').toLocaleLowerCase('de').includes(needle))continue;
         const card=studyElement('section',undefined,'study-card');
-        card.append(studyElement('strong',row.title||((incoming?'Rückverweis':row.category)||'Persönlicher Kommentar')));
+        const topic=row.type==='xref'&&!incoming?studyReferenceTopics(key).find(t=>t.id===row.id):null;
+        card.append(studyElement('strong',topic?referenceTopicLabel(topic):row.title||((incoming?'Rückverweis':row.category)||'Persönlicher Kommentar')));
         if(row.text)card.append(studyElement('p',row.text));
         if(row.notebook||row.tags?.length)card.append(studyElement('small',[row.notebook,...(row.tags||[])].filter(Boolean).join(' · ')));
         if(row.anchorId){
@@ -133,7 +134,7 @@ function renderStudyCards(key,el,allowFocus=true){
         const actions=studyElement('div',undefined,'vf-tools');
         if(row.type==='xref'){
           const targets=incoming?[{start:row.ownerKey.split(':').map((x,i)=>i?+x:x)}]:row.targets;
-          for(const t of targets)actions.append(studyButton(labelStudyTarget(t),()=>previewStudyVerse(t,row.version)));
+          for(const [i,t] of targets.entries())actions.append(studyButton((targets.length>1?(i+1)+'. ':'')+labelStudyTarget(t),()=>previewStudyVerse(t,row.version,topic)));
         }
         actions.append(studyButton('Bearbeiten',()=>editStudyObject(row.type,row.ownerKey,row)));
         actions.append(studyButton('Löschen',async()=>{if(confirm('Diesen Eintrag löschen?')){try{await saveStudyObject(row,true);refreshStudyCards();}catch(e){alert(e.message);}}}));
@@ -154,7 +155,7 @@ function labelStudyTarget(t){return ref(t.start.join(':'))+(t.end?'–'+(t.end[1
 function editStudyObject(type,key,prior){
   const dialog=studyDialog('study-edit',type==='comment'?'Persönlicher Kommentar':'Persönliche Parallelstelle');
   const form=studyElement('form');
-  form.append(studyElement('p',ref(key),'muted'),studyField('Titel','title',prior?.title),
+  form.append(studyElement('p',ref(key),'muted'),studyField(type==='xref'?'Thema':'Titel','title',prior?.title),
     studyField('Text','text',prior?.text,'textarea'),studyField('Notizbuch','notebook',prior?.notebook),studyField('Tags','tags',prior?.tags?.join(', ')));
   const category=studyElement('select');category.name='category';
   for(const name of type==='comment'?['Beobachtung','Auslegung','Anwendung','Erinnerung']:['Vergleich','Zitat','Thema','Kontext'])category.add(new Option(name));

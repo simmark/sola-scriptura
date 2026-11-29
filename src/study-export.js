@@ -59,7 +59,7 @@ async function studyRender(scope='range',annotated=true){
 function addStudyAppendix(stage,sheets,keys,shown,blocks){
   for(const key of keys){
     const missing=studyFilters.ink?[...groupInk(key).values()].filter(group=>group.some(s=>!shown.has(s.id))):[];
-    const comments=studyFilters.comments?studyRows(key,'comment'):[], own=studyReferenceRows(key).filter(r=>r.own);
+    const comments=studyFilters.comments?studyRows(key,'comment'):[], own=studyFilters.personal?studyReferenceTopics(key):[];
     const note=studyFilters.comments?notes[key]?.note:'';
     if(!missing.length&&!comments.length&&!own.length&&!note)continue;
     for(const group of missing){
@@ -68,7 +68,7 @@ function addStudyAppendix(stage,sheets,keys,shown,blocks){
     }
     if(note)blocks.push(studyAppendixText(ref(key)+' · Notiz',note));
     for(const comment of comments)blocks.push(studyAppendixText(ref(key)+' · '+(comment.title||comment.category),comment.text));
-    if(own.length)blocks.push(studyAppendixText(ref(key)+' · Parallelstellen',own.map(r=>labelStudyTarget(r.target)+(r.title?' · '+r.title:'')).join('\n')));
+    if(own.length)blocks.push(studyAppendixText(ref(key)+' · Parallelstellen',own.map(topic=>referenceTopicLabel(topic)+' · '+topic.targets.map(labelStudyTarget).join(', ')).join('\n')));
   }
   let pageNode;
   function newPage(){
@@ -100,32 +100,45 @@ function studyAppendixText(title,body){
   const section=studyElement('section',undefined,'study-appendix-item');
   section.append(studyElement('h3',title),studyElement('p',body));return section;
 }
-function studyPageSVG(sheet){
-  const clone=sheet.cloneNode(true),originals=[sheet,...sheet.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
-  const properties=['display','position','width','height','min-width','min-height','max-width','max-height','top','right','bottom','left',
-    'margin','padding','box-sizing','background-color','color','font-family','font-size','font-weight','font-style','line-height','letter-spacing',
-    'text-align','text-transform','text-decoration','white-space','direction','vertical-align','overflow','overflow-wrap','hyphens',
-    'flex','flex-direction','align-items','justify-content','gap','grid-template-columns','border','border-radius','z-index','opacity','visibility'];
-  for(let i=0;i<originals.length;i++){
-    const copy=copies[i],cs=getComputedStyle(originals[i]);
-    copy.removeAttribute('id');
-    for(const attr of [...copy.attributes])if(attr.name.startsWith('on')||['href','src','tabindex'].includes(attr.name))copy.removeAttribute(attr.name);
-    if(copy.namespaceURI!=='http://www.w3.org/1999/xhtml')continue;
-    for(const prop of properties){const value=cs.getPropertyValue(prop);if(value)copy.style.setProperty(prop,value);}
-    // Word highlights require the border/background to follow each line box.
-    copy.style.boxDecorationBreak='clone';
+function studySVGStyles(){
+  function rules(list){
+    return [...list].map(rule=>{
+      if(rule.type===CSSRule.MEDIA_RULE)return matchMedia(rule.conditionText).matches?rules(rule.cssRules):'';
+      if(rule.type===CSSRule.IMPORT_RULE||rule.type===CSSRule.FONT_FACE_RULE)return '';
+      return rule.cssText;
+    }).join('\n');
+  }
+  return [...document.styleSheets].map(sheet=>{
+    if(sheet.media.length&&!matchMedia(sheet.media.mediaText).matches)return '';
+    return rules(sheet.cssRules);
+  }).join('\n');
+}
+function studyPageSVG(sheet,styles=studySVGStyles()){
+  const ns='http://www.w3.org/1999/xhtml';
+  const root=document.createElementNS(ns,'html');
+  root.lang=sheet.closest('[lang]')?.lang||document.documentElement.lang;
+  root.dataset.theme=document.documentElement.dataset.theme||'';
+  const head=document.createElementNS(ns,'head'),style=document.createElementNS(ns,'style');
+  style.textContent=styles+'\nhtml,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}.study-output-page{margin:0!important;box-shadow:none!important}';
+  head.append(style);
+  const body=document.createElementNS(ns,'body'),clone=sheet.cloneNode(true);
+  body.className=document.body.className;
+  for(const node of [clone,...clone.querySelectorAll('*')]){
+    for(const attr of [...node.attributes]){
+      if(attr.name.startsWith('on')||['href','src','tabindex','autofocus'].includes(attr.name))node.removeAttribute(attr.name);
+    }
   }
   const paper=sheet.getBoundingClientRect();
-  clone.style.position='relative';clone.style.inset='auto';clone.style.transform='none';clone.style.margin='0';clone.style.boxShadow='none';
   clone.style.width=paper.width+'px';clone.style.height=paper.height+'px';
-  const foreign=new XMLSerializer().serializeToString(clone);
+  body.append(clone);root.append(head,body);
+  const foreign=new XMLSerializer().serializeToString(root);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${paper.width}" height="${paper.height}" viewBox="0 0 ${paper.width} ${paper.height}"><foreignObject width="100%" height="100%">${foreign}</foreignObject></svg>`;
 }
 async function freezeStudyPages(model){
   if(model.sheets.length>80)throw Error('Maximal 80 Originalseiten auf einmal fixieren. Bitte einen kleineren Bereich wählen.');
-  const pages=[];
+  const pages=[],styles=studySVGStyles();
   for(const [i,sheet] of model.sheets.entries()){
-    const svg=studyPageSVG(sheet), png=await studyRaster(svg,model.format,150,'image/png');
+    const svg=studyPageSVG(sheet,styles), png=await studyRaster(svg,model.format,150,'image/png');
     const data=await new Promise((resolve,reject)=>{
       const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(png);
     });
@@ -227,18 +240,18 @@ function openStudyExport(){
         if(!studyLayer||opt.has('snapshots')){
           const editionId='import-'+studyRevision(JSON.stringify([primary,pos.id,data.keys,data.layout,opt.has('snapshots')])).split(':')[1];
           data.objects.push({id:editionId,type:'edition',title:'Export · '+B[pos.id].name,version:primary,
-            book:pos.id,chapter:pos.c,layout:data.layout,keys:[...render.keys],pages:opt.has('snapshots')?await freezeStudyPages(render):[],renderer:'13.0',created:0});
+            book:pos.id,chapter:pos.c,layout:data.layout,keys:[...render.keys],pages:opt.has('snapshots')?await freezeStudyPages(render):[],renderer:'13.1',created:0});
         }
         saveFile('Sola-Studienseiten.json',JSON.stringify(data,null,2));
         message.textContent='Editierbare Studienseiten erstellt';return;
       }
       if(render.sheets.length>300)throw Error('Bitte einen kleineren Seitenbereich wählen (maximal 300 Bilder pro Export).');
-      const files=[];let bytes=0;
+      const files=[],styles=studySVGStyles();let bytes=0;
       for(const [i,page] of render.sheets.entries()){
         if(!d.open)return;
         message.textContent='Seite '+(i+1)+' von '+render.sheets.length;
         await new Promise(resolve=>setTimeout(resolve,0));
-        const svg=studyPageSVG(page);
+        const svg=studyPageSVG(page,styles);
         const blob=format==='svg'?new Blob([svg],{type:'image/svg+xml'}):await studyRaster(svg,render.format,+opt.get('dpi'),'image/'+format);
         const data=new Uint8Array(await blob.arrayBuffer());
         bytes+=data.length;if(bytes>150_000_000)throw Error('Exportgrenze erreicht. Bitte einen kleineren Bereich wählen.');
@@ -288,7 +301,7 @@ function studyEditionDialog(){
         if(model.sheets.length>300)throw Error('Bitte einen kleineren Seitenbereich wählen.');
         const id=studyID(),row={id,type:'edition',title,version:primary,book:pos.id,chapter:pos.c,layout:studyLayout(),
           keys:[...model.keys],pages:await freezeStudyPages(model),
-          revisions:r5.chapters.map(c=>[c.c,studyRevision(c.vs.map(v=>v.text).join('\n'))]),renderer:'13.0',created:Date.now()};
+          revisions:r5.chapters.map(c=>[c.c,studyRevision(c.vs.map(v=>v.text).join('\n'))]),renderer:'13.1',created:Date.now()};
         checkStudyObjects([row]);await cloneStudyLayer(row);
         d.close();studyEditionDialog();
       }catch(error){status.textContent=error.message;}

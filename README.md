@@ -1,4 +1,4 @@
-# Sola Scriptura – Studienbibliothek 13.0 RC
+# Sola Scriptura – Studienbibliothek 13.1 RC
 
 Die Webapp verbindet Bibelstudium, Buchleser, Handschrift und eine lokale theologische Bibliothek. Der Einstieg ist `index.html`. In der Bibliothek öffnet **Im Buch weiterlesen** den Leser. Der Stift am unteren Rand öffnet die Werkzeuge. **Werk importieren** nimmt Werk-JSON, ConfConv-JSON oder WordPress-WXR entgegen.
 

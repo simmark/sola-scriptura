@@ -3,62 +3,122 @@ function shortStudyRef(target){
   const [id,c,n]=target.start,short=abbreviations[ids.indexOf(id)]||id;
   return short+' '+c+','+n+(target.end?'–'+(target.end[1]===c?target.end[2]:target.end[1]+','+target.end[2]):'');
 }
+function studyReferenceTopics(key){
+  const rows=studyRows(key,'xref').filter(row=>row.ownerKey===key).sort((a,b)=>(a.created||0)-(b.created||0)||a.id.localeCompare(b.id));
+  return rows.map((row,index)=>({...row,number:rows.length>1?index+1:null}));
+}
 function studyReferenceRows(key){
-  const own=studyFilters.personal?studyRows(key,'xref').filter(x=>x.ownerKey===key):[];
+  const own=studyFilters.personal?studyReferenceTopics(key):[];
   const editorial=studyFilters.editorial?[...(builtRefs[key]||[]),...(Array.isArray(modules.refs[key])?modules.refs[key]:[])]:[];
   return [
-    ...own.flatMap(row=>row.targets.map(target=>({target,version:row.version,own:true,title:row.title,color:row.color}))),
+    ...own.flatMap(topic=>topic.targets.map(target=>({target,version:topic.version,own:true,title:topic.title,color:topic.color,topic}))),
     ...[...new Set(editorial)].filter(k=>studyKey(k)&&ids.includes(k.split(':')[0])).map(k=>{
       const [id,c,n]=k.split(':');return {target:{start:[id,+c,+n]},version:primary==='doc7'?'luth1912':primary,own:false};
     })
   ];
 }
+function referenceTopicLabel(topic){
+  return (topic.number?topic.number+'. ':'')+(topic.title?.trim()||'Parallelstellen');
+}
+function referencePreviewButton(entry,label=shortStudyRef(entry.target)){
+  const b=studyButton(label,()=>previewStudyVerse(entry.target,entry.version,entry.topic),entry.own?'ref-personal':'ref-editorial');
+  b.setAttribute('aria-label','Vorschau '+labelStudyTarget(entry.target)+(entry.own?' · persönlich':' · redaktionell'));
+  return b;
+}
 function drawReferenceRail(sheet,box,verses,missing){
-  sheet.querySelector(':scope > .reference-rail')?.remove();
+  sheet.querySelectorAll(':scope > .reference-rail').forEach(rail=>rail.remove());
   if(sheet.classList.contains('measure-sheet'))return;
-  const rail=studyElement('div',undefined,'reference-rail');
-  rail.setAttribute('aria-label','Parallelstellen und Randnotizen');
-  const print=sheet.closest('#bookPrint,.study-export-stage');
-  const margin=Number.parseFloat(getComputedStyle(sheet).paddingRight),wide=margin>=38;
-  rail.style.width=Math.max(14,margin-5)+'px';
-  let top=0;const seen=new Set(),overflow=[];
-  for(const e of verses){
-    const key=e.dataset.inkKey;if(seen.has(key)||e.fragmentStart)continue;seen.add(key);
-    const refs=studyReferenceRows(key),comments=studyFilters.comments&&studyRows(key,'comment').length;
-    if(!refs.length&&!comments&&!missing.has(key))continue;
-    const row=studyElement('div',undefined,'reference-row'),y=Math.max(top,inkFirst6(e,box).y);
-    row.style.top=y+'px';row.append(studyElement('b',key.split(':')[2]));
-    for(const entry of refs.slice(0,wide?2:0)){
-      const b=studyButton(shortStudyRef(entry.target),()=>previewStudyVerse(entry.target,entry.version),entry.own?'ref-personal':'ref-editorial');
-      b.setAttribute('aria-label','Vorschau '+labelStudyTarget(entry.target)+(entry.own?' · persönlich':' · redaktionell'));
-      if(entry.own&&/^#[0-9a-f]{6}$/i.test(entry.color||''))b.style.borderColor=entry.color;
-      row.append(b);
+  const columns=[...sheet.querySelectorAll('.sheet-column')],css=getComputedStyle(sheet);
+  const footer=sheet.querySelector('.sheet-foot');
+  const bottom=footer?inkRect6(footer.getBoundingClientRect(),box).y-5:box.h-5;
+  for(const [i,column] of columns.entries()){
+    const side=columns.length===2&&i===0?'left':'right';
+    const width=Math.max(0,parseFloat(side==='left'?css.paddingLeft:css.paddingRight)-8);
+    const candidates=[],seen=new Set();
+    for(const e of verses){
+      const key=e.dataset.inkKey;
+      if(!column.contains(e)||seen.has(key))continue;
+      seen.add(key);
+      const refs=studyReferenceRows(key),comments=studyFilters.comments&&studyRows(key,'comment').length;
+      if(!refs.length&&!comments&&!missing.has(key))continue;
+      candidates.push({e,key,refs,comments});
     }
-    if(comments||missing.has(key)||refs.length>(wide?2:0)){
-      const b=studyButton(missing.has(key)?'✎':comments?'· Notiz':'…',()=>openStudyMargin(key),'ref-overview');
-      b.setAttribute('aria-label','Randnotizen und Parallelstellen zu '+ref(key));row.append(b);
+    if(!candidates.length)continue;
+    const rail=studyElement('div',undefined,'reference-rail reference-rail-'+side);
+    rail.setAttribute('aria-label',side==='left'?'Parallelstellen links':'Parallelstellen rechts');
+    rail.style.width=width+'px';
+    const overflow=[], exportPage=!!sheet.closest('.study-export-stage');
+    sheet.append(rail);
+    let nextY=0;
+    for(const {e,key,refs,comments} of candidates){
+      const y=Math.max(nextY,inkFirst6(e,box).y);
+      const row=studyElement('div',undefined,'reference-row');
+      row.dataset.refOwner=key;row.style.top=y+'px';
+      row.append(studyElement('b',key.split(':')[2]));
+      const topics=[...new Map(refs.filter(r=>r.own).map(r=>[r.topic.id,r.topic])).values()];
+      const shown=width>=30?topics.slice(0,2):[];
+      for(const topic of shown){
+        const group=studyElement('div',undefined,'reference-topic');
+        if(/^#[0-9a-f]{6}$/i.test(topic.color||''))group.style.setProperty('--reference-color',topic.color);
+        const heading=studyButton('',()=>openReferenceTopic(topic),'ref-topic-title');
+        heading.append(studyElement('span',referenceTopicLabel(topic)));
+        group.append(heading);
+        const entry=refs.find(r=>r.topic?.id===topic.id);
+        if(entry){
+          const label=shortStudyRef(entry.target)+(topic.targets.length>1?' +'+(topic.targets.length-1):'');
+          group.append(referencePreviewButton(entry,label));
+        }
+        row.append(group);
+      }
+      const editorial=refs.filter(r=>!r.own);
+      if(!topics.length&&width>=28)for(const entry of editorial.slice(0,2))row.append(referencePreviewButton(entry));
+      if(comments||missing.has(key)||topics.length>shown.length||editorial.length>(topics.length?0:2)||width<28){
+        const button=studyButton(missing.has(key)?'✎':comments?'Notiz':'…',()=>openStudyMargin(key),'ref-overview');
+        button.setAttribute('aria-label','Randnotizen und Parallelstellen zu '+ref(key));row.append(button);
+      }
+      rail.append(row);
+      if(y+row.offsetHeight>bottom){
+        row.remove();overflow.push(key);continue;
+      }
+      nextY=y+row.offsetHeight+5;
     }
-    rail.append(row);sheet.append(rail);
-    const h=row.offsetHeight;
-    if(!print&&y+h>box.h-12){overflow.push(key);row.remove();continue;}
-    top=y+h+3;
+    if(overflow.length){
+      const more=studyButton('…',()=>openStudyMargin(overflow[0],overflow),'ref-more');
+      more.setAttribute('aria-label','Weitere Randnotizen '+(side==='left'?'links':'rechts'));
+      more.style.top=Math.max(0,bottom-12)+'px';
+      if(!exportPage)rail.append(more);
+    }
   }
-  if(overflow.length){
-    const all=studyButton('…',()=>openStudyMargin(overflow[0],overflow),'ref-more');
-    all.setAttribute('aria-label','Weitere Randnotizen auf dieser Seite');rail.append(all);
+}
+function renderReferenceTopic(topic,el){
+  const group=studyElement('section',undefined,'study-reference-topic');
+  group.append(studyElement('h3',referenceTopicLabel(topic)));
+  if(topic.text)group.append(studyElement('p',topic.text));
+  const list=studyElement(topic.targets.length>1?'ol':'ul');
+  for(const target of topic.targets){
+    const li=studyElement('li');
+    li.append(referencePreviewButton({target,version:topic.version,own:true,topic},labelStudyTarget(target)));
+    list.append(li);
   }
+  group.append(list);el.append(group);
+}
+function openReferenceTopic(topic){
+  const d=studyDialog('study-reference-topic','Parallelstellen · '+ref(topic.ownerKey));
+  renderReferenceTopic(topic,d);d.showModal();
 }
 function openStudyMargin(key,keys=[key]){
   const d=studyDialog('study-margin','Am Seitenrand · '+ref(key));
   for(const k of keys){
     if(keys.length>1)d.append(studyElement('h3',ref(k)));
-    for(const entry of studyReferenceRows(k))d.append(studyButton(labelStudyTarget(entry.target)+(entry.own?' · persönlich':''),()=>previewStudyVerse(entry.target,entry.version)));
+    const entries=studyReferenceRows(k);
+    for(const topic of new Map(entries.filter(entry=>entry.own).map(entry=>[entry.topic.id,entry.topic])).values())renderReferenceTopic(topic,d);
+    for(const entry of entries.filter(entry=>!entry.own))d.append(referencePreviewButton(entry,labelStudyTarget(entry.target)));
     inkNotes6(k,d);renderStudyCards(k,d,false);
     d.append(studyButton('Vers bearbeiten',()=>{d.close();openVerseFocus(k,true);}));
   }
   d.showModal();
 }
-async function previewStudyVerse(target,edition=primary){
+async function previewStudyVerse(target,edition=primary,topic=null){
   const returnToBook=page==='book'?{scope:bookPrefs.scope,anchor:currentAnchor5(),zoom:inkPrefs6.zoom,
     top:(verseFocus?verseFocus.prior.scroll:(readerScrollSurface().scrollY??readerScrollSurface().scrollTop)),left:$('bookPreview')?.scrollLeft||0}:null;
   const version=Object.hasOwn(versions,edition)&&edition!=='doc7'?edition:'luth1912';
@@ -66,6 +126,7 @@ async function previewStudyVerse(target,edition=primary){
   d.classList.add('reference-preview');
   const run=studyID();d.dataset.run=run;
   const copy=studyElement('div',undefined,'reference-text');
+  if(topic)d.append(studyElement('p',referenceTopicLabel(topic),'ref-preview-topic'));
   d.append(studyElement('p',versionLabel(version),'muted'),copy);
   copy.textContent='Text wird geladen …';if(!d.open)d.showModal();
   const [id,c,n]=target.start,end=target.end||target.start;

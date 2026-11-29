@@ -69,7 +69,7 @@ def profile(browser,w,h):
 def edit(pg,kind,title,text,targets=None,anchor=None):
     pg.get_by_role('button',name='Kommentar hinzufügen' if kind=='comment' else 'Parallelstelle hinzufügen',exact=True).click()
     editor=pg.locator('#study-edit')
-    editor.get_by_label('Titel',exact=True).fill(title)
+    editor.get_by_label('Thema' if kind=='xref' else 'Titel',exact=True).fill(title)
     editor.get_by_label('Text',exact=True).fill(text)
     if targets:
         first,_,rest=targets.partition('; ')

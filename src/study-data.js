@@ -124,7 +124,7 @@ function studyExchange(keys,includePages=false,layer=studyLayer){
   const strokes=ink6.filter(s=>(s.studyLayer||'')===layer&&(keys.has(s.key)||s.semantic?.targets.some(t=>keys.has(t.key))));
   const rows=[...studyObjects.values()].filter(row=>row.type==='edition'?row.id===layer:(row.layer||'')===layer&&keys.has(row.ownerKey));
   return {
-    format:'sola-scriptura-study',schema:1,renderer:'13.0',created:new Date().toISOString(),units:'CSS-px; UTF-16',
+    format:'sola-scriptura-study',schema:1,renderer:'13.1',created:new Date().toISOString(),units:'CSS-px; UTF-16',
     keys:[...keys],strokes,objects:rows.map(row=>row.type==='edition'&&!includePages?{...row,pages:[]}:row),
     notes:Object.fromEntries(Object.entries(notes).filter(([key])=>keys.has(key)))
   };
@@ -168,11 +168,22 @@ async function mergeStudyExchange(data,previewOnly=false){
 }
 
 function studySaveStatus(message){const status=$('vf-save');if(status)status.textContent=message;}
-function studyShape(mode,x,y,w,h){
-  if(mode==='arrow')return [[x,y+h],[x+w,y+h],[x+w-5,y+h-4],[x+w,y+h],[x+w-5,y+h+4]];
-  const down=mode==='brace-down',base=down?y+h:y, sign=down?1:-1;
-  return [[x,base],[x+w*.07,base+sign*4],[x+w*.42,base+sign*4],[x+w*.5,base+sign*8],
-    [x+w*.58,base+sign*4],[x+w*.93,base+sign*4],[x+w,base]];
+function studyShape(mode,x,y,w,h,{head=true,rtl=false}={}){
+  if(mode==='arrow'){
+    const leg=Math.min(w*.46,Math.max(5,h*.33));
+    const rise=Math.min(leg*.65,Math.max(3,h*.2));
+    const baseline=y+h+rise+1, sign=rtl?-1:1;
+    const start=rtl?x+w:x, end=rtl?x:x+w;
+    const pts=[[start,baseline],[end,baseline]];
+    if(head)pts.push([end-sign*leg,baseline-rise],[end,baseline],[end-sign*leg,baseline+rise]);
+    return pts;
+  }
+  const down=mode==='brace-down',base=down?y+h:y,sign=down?1:-1;
+  const height=h?Math.min(12,Math.max(5,h*.4)):8;
+  // Smooth shoulders and a central cusp follow the footprint of each text line.
+  const profile=[[0,0],[.03,.32],[.07,.5],[.16,.55],[.38,.55],[.45,.65],[.48,.83],[.5,1],
+    [.52,.83],[.55,.65],[.62,.55],[.84,.55],[.93,.5],[.97,.32],[1,0]];
+  return profile.map(([u,v])=>[x+w*u,base+sign*(1+height*v)]);
 }
 
 async function cloneStudyLayer(edition,sourceLayer=null){
