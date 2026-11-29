@@ -9,3 +9,5 @@ __pycache__/
 *sicherung*.json
 private-data/
 _pages/
+
+_qa/

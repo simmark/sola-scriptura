@@ -1,6 +1,20 @@
-/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. Proprietary software; no open-source license. Third-party materials remain subject to their own terms. */
-const CACHE='wort-licht-shell-v11.1.0';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./src/legacy.js','./src/library.js','./src/start.js','./src/legacy.css','./src/library.css','./src/annotations.js','./src/annotations.css','./src/pen-dock.js','./src/pen-dock.css','./src/creeds.js','./src/creeds.css','./src/desktop.js','./src/desktop.css','./src/cloud.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wort-licht-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;if(e.request.mode==='navigate'&&[new URL('./',registration.scope).pathname,new URL('./index.html',registration.scope).pathname].includes(new URL(e.request.url).pathname)){e.respondWith(caches.open(CACHE).then(c=>c.match('./index.html')).then(r=>r||fetch(e.request)));return}if(SHELL.some(s=>new URL(s,registration.scope).href===e.request.url))e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
+/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. */
+const PREFIX='sola-scriptura:'+registration.scope+':';
+const CACHE=PREFIX+'12.1.0';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./src/legacy.js','./src/library.js','./src/start.js','./src/legacy.css','./src/library.css','./src/annotations.js','./src/annotations.css','./src/pen-dock.js','./src/pen-dock.css','./src/creeds.js','./src/creeds.css','./src/desktop.js','./src/desktop.css','./src/cloud.js','./src/reader-tools.js','./src/site-works.js','./src/personal-store.js','./src/collection.js'];
+const paths=new Set(SHELL.map(path=>new URL(path,registration.scope).href));
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'}))))));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys()) if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const url=new URL(event.request.url);
+  if(event.request.method!=='GET'||url.origin!==location.origin)return;
+  const home=event.request.mode==='navigate' && [new URL('./',registration.scope).pathname,new URL('./index.html',registration.scope).pathname].includes(url.pathname);
+  if(!home&&!paths.has(url.href))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    return await cache.match(home?'./index.html':event.request)||fetch(event.request);
+  })());
+});
