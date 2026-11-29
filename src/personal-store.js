@@ -52,19 +52,39 @@ async function initPersonalStore() {
 inkSave6=function() {
   inkRefresh6();
   const state=personalStore;
-  if(!state.db){set('ink6',ink6);return;}
-  const next=strokeIndex(ink6),previous=state.written;
-  const tx=state.db.transaction('books','readwrite'),store=tx.objectStore('books');
-  for(const id of previous.keys())if(!next.has(id))store.delete(inkPrefix+id);
-  for(const [id,stroke] of next)if(previous.get(id)!==stroke)store.put(stroke,inkPrefix+id);
-  // Only changed object IDs are written. Other tabs' independent marks survive.
-  state.written=next;state.dirty++;
-  transactionDone(tx).catch(()=>{
-    // Reissue exactly these changes on the next save, including failed deletions.
-    for(const [id,stroke] of previous)if(!next.has(id))state.written.set(id,stroke);
-    for(const [id,stroke] of next)if(previous.get(id)!==stroke)state.written.delete(id);
-    storageWarning('Stiftzüge konnten nicht dauerhaft gespeichert werden. Bitte jetzt sichern.');
+  if(!state.db){try{localStorage.setItem('wl_ink6',JSON.stringify(ink6));studySaveStatus('Lokal gespeichert');}catch{storageWarning('Stiftzüge konnten nicht gespeichert werden.');}return;}
+  const next=strokeIndex(ink6);
+  state.dirty++;studySaveStatus('Speichern …');
+  state.tail=(state.tail||Promise.resolve()).then(async()=>{
+    const previous=state.written, changes=[];
+    for(const id of previous.keys())if(!next.has(id))changes.push([id,undefined]);
+    for(const [id,stroke] of next)if(previous.get(id)!==stroke)changes.push([id,stroke]);
+    if(!changes.length)return;
+    const tx=state.db.transaction('books','readwrite'),done=transactionDone(tx),store=tx.objectStore('books');
+    let conflicted=false;
+    for(const [id,stroke] of changes){
+      const req=store.get(inkPrefix+id);
+      req.onsuccess=()=>{
+        if(studyCanonical(req.result)!==studyCanonical(previous.get(id))){conflicted=true;tx.abort();return;}
+        if(stroke)store.put(stroke,inkPrefix+id);else store.delete(inkPrefix+id);
+      };
+    }
+    try{await done;}catch(error){
+      if(conflicted)throw Error('Dieser Stiftzug wurde in einem anderen Tab geändert.');
+      throw error;
+    }
+    state.written=next;
+    if(state.dirty===1){
+      studySaveStatus('Lokal gespeichert');
+      const warning=$('localSaveWarning');if(warning?.dataset.inkSave==='true')warning.remove();
+      if(verseFocus?.panel&&!$('study-edit')?.open)renderFocusInspector();
+    }
+  }).catch(error=>{
+    studySaveStatus('Speichern fehlgeschlagen · bitte sichern');
+    storageWarning('Stiftzüge konnten nicht gespeichert werden. '+(error?.message||'')+' Bitte jetzt sichern.');
+    $('localSaveWarning').dataset.inkSave='true';
   }).finally(()=>state.dirty--);
+  return state.tail;
 };
 async function finishRestore(db,settings) {
   for(const [key,value] of Object.entries(settings)){
@@ -76,19 +96,23 @@ async function finishRestore(db,settings) {
 restoreAll5=async function(file) {
   if(!file)return;
   try{
+    if(file.size>150_000_000)throw Error('Sicherung ist zu groß.');
     const o=JSON.parse(await file.text());
-    if(![5,7].includes(o.schema)||!o.notes||!o.read||!ids.includes(o.pos?.id)||!Number.isInteger(o.pos.c)||o.pos.c<1||o.pos.c>B[o.pos.id].n)
+    if(![5,7,13].includes(o.schema)||!o.notes||!o.read||!ids.includes(o.pos?.id)||!Number.isInteger(o.pos.c)||o.pos.c<1||o.pos.c>B[o.pos.id].n)
       throw Error('Ungültige persönliche Sicherung.');
     checkBackupShape(o);
-    const works=o.schema===7?wl7Normalize(o.works):null;
-    if(o.schema===7&&!Array.isArray(o.ink6))throw Error('Stiftzüge fehlen.');
+    const works=o.schema>=7?wl7Normalize(o.works):null;
+    if(o.schema>=7&&!Array.isArray(o.ink6))throw Error('Stiftzüge fehlen.');
+    const newObjects=o.schema===13?checkStudyObjects(o.studyObjects):[];
     const strokes=o.ink6===undefined?null:strokeIndex(o.ink6);
     const settings=Object.fromEntries(Object.entries(restoreFields).filter(([key])=>o[key]!==undefined).map(([key,localKey])=>[localKey,o[key]]));
     if(!confirm('Persönliche Daten durch diese Sicherung ersetzen? Vorher bei Bedarf den aktuellen Stand exportieren.'))return;
+    await personalStore.tail;
     const db=await dbP;
     if(!db)throw Error('Wiederherstellung benötigt lokalen Datenbankzugriff.');
     const tx=db.transaction('books','readwrite'),store=tx.objectStore('books');
     if(works)store.put(works,'wl7:library');
+    if(o.schema===13){store.delete(studyRange);for(const row of newObjects)store.put(row,studyPrefix+row.id);}
     if(strokes){
       store.delete(inkRange);
       for(const [id,stroke] of strokes)store.put(stroke,inkPrefix+id);

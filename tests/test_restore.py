@@ -25,7 +25,7 @@ with sync_playwright() as p:
     with pg.expect_navigation():pg.evaluate("d=>{void restoreAll5(new File([JSON.stringify(d)],'alt.json'))}",snap)
     pg.wait_for_function('WL7.ready')
     assert pg.evaluate("notes['John:1:1'].note==='Zurückgespielt' && ink6.length===1 && WL7.docs.length===3")
-    snap=pg.evaluate('c11Snapshot()');snap['notes']={'John:1:2':{'note':'Schema sieben'}}
+    snap=pg.evaluate('c11Snapshot()');snap['schema']=7;snap['notes']={'John:1:2':{'note':'Schema sieben'}}
     pg.once('dialog',lambda e:e.accept())
     with pg.expect_navigation():pg.evaluate("d=>{void restoreAll5(new File([JSON.stringify(d)],'neu.json'))}",snap)
     pg.wait_for_function('WL7.ready');assert pg.evaluate("notes['John:1:2'].note==='Schema sieben'&&ink6[0].id==='v11-old'")

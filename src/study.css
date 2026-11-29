@@ -1,0 +1,94 @@
+/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. */
+.study-dialog {width:min(94vw,540px);max-height:88dvh;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);padding:16px;overflow:auto;}
+.study-dialog::backdrop {background:#0e1526cc;}
+.study-dialog-head {position:sticky;top:-16px;margin:-16px -16px 12px;padding:10px 16px;min-height:58px;display:flex;justify-content:space-between;gap:8px;}
+.study-dialog-head h2 {font:600 clamp(17px,3vw,23px) Georgia;margin:0;}
+.study-dialog-head button,.vf-controls button {min-width:44px;min-height:44px;}
+.study-dialog form {display:grid;gap:10px;}
+.study-dialog form label {display:grid;gap:4px;font-size:13px;font-weight:600;}
+.study-dialog textarea {min-height:100px;resize:vertical;}
+.study-dialog form :is(input,textarea,select) {width:100%;}
+#verse-focus {width:min(96vw,1280px);height:min(94dvh,950px);max-width:none;max-height:none;padding:0;overflow:hidden;}
+#verse-focus[open] {display:flex;flex-direction:column;}
+#verse-focus .study-dialog-head {position:relative;top:0;margin:0;flex:none;}
+.vf-controls {display:flex;align-items:center;gap:4px;padding:4px 8px;overflow:auto;flex:none;border-bottom:1px solid var(--line);}
+.vf-controls button {white-space:nowrap;font-size:12px;padding:5px 8px;}
+.vf-controls output {color:var(--muted);font-size:12px;min-width:75px;}
+.vf-grid {display:grid;grid-template-columns:minmax(0,1fr);flex:1;min-height:0;position:relative;}
+.vf-work {overflow:auto;touch-action:none;background:var(--bg);padding:12px;overscroll-behavior:contain;}
+.vf-wrap {position:relative;margin:0 auto;}
+.vf-sheet {position:absolute;top:0;left:0;width:620px;min-height:510px;transform-origin:0 0;background:var(--paper);color:var(--ink);border:1px dashed var(--line);border-radius:8px;padding:44px 65px 110px;user-select:none;}
+.vf-sheet-ref {font:600 13px system-ui;letter-spacing:.08em;color:var(--muted);}
+.vf-verse {margin-top:60px;font:31px/1.52 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;}
+.vf-inspector {background:var(--paper);border-left:1px solid var(--line);padding:12px;overflow:auto;}
+.vf-tools,.a8-actions {display:flex;flex-wrap:wrap;gap:5px;}
+.vf-tools button,.vf-mark-row button,.study-card button {padding:6px;min-height:36px;font-size:12px;}
+.study-card,.vf-legacy-note {padding:9px;border:1px solid var(--line);border-radius:8px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.study-anchor-label {display:block;color:var(--muted);}
+.vf-marks {margin:12px 0;}
+.vf-mark-row {padding:8px 0;border-bottom:1px solid var(--line);}
+.vf-mark-row span {display:block;}
+.original-vectors {display:block;max-height:64dvh;width:100%;background:var(--bg);border:1px solid var(--line);}
+.reference-rail {position:absolute;right:2px;top:0;bottom:0;pointer-events:none;z-index:5;color:var(--bookink);}
+.reference-row {position:absolute;inset-inline:0;display:grid;gap:0;font:9px/1.18 Georgia,serif;}
+.reference-row b {font:700 9px/1.15 system-ui;}
+.reference-row button,.ref-more {min-height:0;pointer-events:auto;padding:2px 1px;border:0;border-radius:2px;text-align:left;font:inherit;color:inherit;background:var(--bookpaper);overflow-wrap:anywhere;}
+.reference-row .ref-personal {color:var(--bookink);border-left:2px solid #ae894d;padding-left:3px;}
+.reference-row .ref-overview {text-decoration:underline;text-underline-offset:2px;}
+.ref-more {position:absolute;right:0;bottom:4px;}
+.reference-text {font:20px/1.5 Georgia,serif;}
+.reference-text sup,.reference-text small {font:12px system-ui;color:var(--muted);margin-right:4px;}
+#verse-focus #inkToolbar6 {position:static;inset:auto;transform:none;margin:0;width:100%;max-width:none;max-height:min(38dvh,310px);border-radius:0;flex:none;}
+#verse-focus #inkToolbar6[data-view="compact"] {min-height:110px;max-height:none;}
+#verse-focus #inkToolbar6[hidden] {display:none!important;}
+@media(min-width:1000px){.inspector-open .vf-grid{grid-template-columns:minmax(0,1fr) minmax(300px,38%);}}
+@media(max-width:999px){
+ #verse-focus{width:100%;height:100dvh;border:0;border-radius:0;margin:0;padding-bottom:env(safe-area-inset-bottom);}
+ .inspector-open .vf-grid{grid-template-rows:minmax(90px,1fr) minmax(0,45%);}
+ .vf-inspector{border-left:0;border-top:1px solid var(--line);}
+ .reference-preview{margin:auto 0 0;width:100%;max-width:none;border-radius:14px 14px 0 0;max-height:72dvh;padding-bottom:max(14px,env(safe-area-inset-bottom));}
+}
+@media (max-height:440px){#verse-focus .study-dialog-head{min-height:44px;padding-block:0;}#verse-focus #inkToolbar6[data-view="compact"]{min-height:96px;padding:3px;}}
+@media (prefers-reduced-motion:no-preference){#verse-focus[open]{animation:focus-enter .18s ease-out;}@keyframes focus-enter{from{opacity:.35;transform:scale(.975);}to{opacity:1;transform:scale(1);}}}
+.study-export-stage {position:fixed;top:0;left:-30000px;pointer-events:none;z-index:-10;}
+.study-output-page.book-sheet {position:relative;transform:none;box-shadow:none;}
+.study-appendix {box-sizing:border-box;display:block;background:#fffdf5;color:#201d19;padding:11mm 12mm;font:15px/1.45 Georgia,serif;overflow:hidden;}
+.study-appendix h2 {border-bottom:1px solid #b8a27c;padding-bottom:7px;font:25px Georgia,serif;margin:0 0 12px;}
+.study-appendix-item {break-inside:avoid;display:flow-root;}
+.study-appendix-item h3 {font:600 15px system-ui;margin:8px 0 4px;}
+.study-appendix-item p {white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px;}
+.study-appendix-item svg {max-width:100%;}
+#study-editions fieldset {display:flex;flex-wrap:wrap;gap:8px;font-size:13px;border:1px solid var(--line);}
+#study-export input[type="checkbox"] {width:auto;}
+#study-original img {display:block;width:100%;margin:8px 0;box-shadow:0 3px 12px #0002;}
+@media print {
+  body:has(>.study-print-ready)>:not(.study-print-ready) {display:none!important;}
+  body>.study-print-ready {display:block!important;position:static;left:auto;top:auto;z-index:auto;}
+  .study-print-ready .study-output-page {display:block;position:relative!important;break-after:page;margin:0!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+  .study-print-ready .study-output-page.book-sheet {display:flex;}
+  .study-print-ready .study-output-page:last-child {break-after:auto;}
+}
+#vf-inspector {min-height:0;}
+.study-print-ready .reference-row button,.study-print-ready .ref-more {display:block!important;}
+.vf-active-ink {border-color:#aa8752;}
+.study-dialog-head {z-index:3;background:var(--paper);align-items:center;}
+.vf-controls button {flex:none;}
+.vf-controls output {flex:none;max-width:180px;}
+.vf-sheet {min-height:900px;}
+@media(max-width:560px){.vf-controls button {padding-inline:8px;}.vf-controls output {max-width:100px;}}
+
+.reference-rail-left {left:3px;right:auto;}
+.reference-rail-right {right:3px;left:auto;}
+.reference-row {overflow-wrap:anywhere;}
+.reference-topic {border-inline-start:1px solid var(--reference-color,#ae894d);padding-inline-start:2px;}
+.reference-row .ref-personal {border:0;padding-inline-start:1px;}
+.reference-row .ref-topic-title {display:block;width:100%;font-weight:700;line-height:1.14;}
+.reference-row .ref-topic-title span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.reference-row button {max-width:100%;}
+.reference-row button:focus-visible {outline-offset:-1px;}
+.ref-more {bottom:auto;}
+.ref-preview-topic {font-weight:700;}
+.study-reference-topic li+li {margin-top:4px;}
+@media print {
+  .study-print-ready .reference-row button {background:transparent;}
+}
