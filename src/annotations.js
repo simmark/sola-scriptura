@@ -1,9 +1,38 @@
 /* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. Proprietary software; no open-source license. Third-party materials remain subject to their own terms. */
 /* Edition 08 – semantic annotations. Geometry remains intact; word anchors are edition-specific. */
 const A8={schema:1};
-function a8Text(e){let node=inkTextNode6(e);if(!node)return null;let text=node.data;if(e.dataset.a8Length!==undefined)text=text.slice(0,+e.dataset.a8Length);else if(e.matches('.vtext'))text=text.replace(/\s+★\s*$/u,'').trimEnd();else if(e.matches('.bv'))text=text.replace(/\s+★\s*$/u,'').trimEnd();return {node,text}}
-function a8Rects(e,b,start,end){let t=a8Text(e);if(!t||start<0||end>t.text.length||end<=start)return [];let r=document.createRange();r.setStart(t.node,start);r.setEnd(t.node,end);return [...r.getClientRects()].filter(x=>x.width>.2&&x.height>.2).map(x=>inkRect6(x,b))}
-function a8Words(e,b){let t=a8Text(e);if(!t)return [];return [...t.text.matchAll(/[^\s]+/gu)].map(m=>({start:m.index,end:m.index+m[0].length,quote:m[0],rects:a8Rects(e,b,m.index,m.index+m[0].length)}))}
+function a8Text(e){
+  const rich=e.querySelector(':scope > [data-rich-body]');
+  if(rich){
+    const visible=rich.textContent;
+    return {rich,text:e.sourceText??visible,visible,start:e.fragmentStart||0};
+  }
+  const node=inkTextNode6(e);if(!node)return null;
+  let text=node.data;
+  if(e.dataset.a8Length!==undefined)text=text.slice(0,+e.dataset.a8Length);
+  else if(e.matches('.vtext,.bv'))text=text.replace(/\s+★\s*$/u,'').trimEnd();
+  return {node,text:e.sourceText??text,visible:text,start:e.fragmentStart||0};
+}
+function visibleRange(t,left,right){
+  if(right<=left)return null;
+  const range=document.createRange();
+  if(t.node){range.setStart(t.node,left);range.setEnd(t.node,right);return range;}
+  const walker=document.createTreeWalker(t.rich,NodeFilter.SHOW_TEXT);
+  let offset=0,startSet=false,node;
+  while((node=walker.nextNode())){
+    const end=offset+node.length;
+    if(!startSet&&left<end){range.setStart(node,left-offset);startSet=true;}
+    if(startSet&&right<=end){range.setEnd(node,right-offset);return range;}
+    offset=end;
+  }
+  return null;
+}
+function a8Rects(e,b,start,end){
+  const t=a8Text(e);if(!t||start<0||end>t.text.length)return [];
+  const r=visibleRange(t,Math.max(0,start-t.start),Math.min(t.visible.length,end-t.start));
+  return r?[...r.getClientRects()].filter(x=>x.width>.2&&x.height>.2).map(x=>inkRect6(x,b)):[];
+}
+function a8Words(e,b){let t=a8Text(e);if(!t)return [];return [...t.visible.matchAll(/[^\s]+/gu)].map(m=>({start:t.start+m.index,end:t.start+m.index+m[0].length,quote:m[0],rects:a8Rects(e,b,t.start+m.index,t.start+m.index+m[0].length)}))}
 function a8Samples(points){let out=[];for(let i=0;i<points.length;i++){let a=points[Math.max(0,i-1)],b=points[i],n=Math.min(160,Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2)));for(let j=1;j<=n;j++)out.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}return out}
 function a8Inside(x,y,p){let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){let a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
 function a8Detect(d){let points=d.points.map(p=>[p[0]+d.origin.x,p[1]+d.origin.y]);if(points.length<2)return null;let xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0,h=y1-y0,em=d.font||18,closed=Math.hypot(points[0][0]-points.at(-1)[0],points[0][1]-points.at(-1)[1])<Math.max(em*.65,Math.min(w,h)*.35),mode=d.tool;
@@ -17,7 +46,10 @@ function a8Shapes(s,e,b){let t=a8Target(s,e);if(!t)return [];let out=[];for(let 
 function a8Draw(svg,s,e,b){for(let a of a8Shapes(s,e,b))inkPath6(svg,{...s,tool:s.semantic.mode==='highlight'?'marker':'pen'},a.pts,a.width)}
 const a8OldFor=inkFor6;inkFor6=function(k){return ink6.filter(s=>s.key===k||s.semantic?.targets?.some(t=>t.key===k))};
 const a8OldPoints=inkPoints6;inkPoints6=function(s,e,b,exact){if(s.semantic)return a8Shapes(s,e,b).flatMap(a=>a8Samples(a.pts));return exact?a8OldPoints(s,e,b,true):[]};
-const a8Unit=unit5;unit5=function(u){let e=a8Unit(u);if(u.kind==='verse')e.dataset.a8Length=u.text.length;return e};
+const a8Unit=unit5;unit5=function(u){let e=a8Unit(u);if(u.kind==='verse'){
+  e.dataset.a8Length=u.text.length;
+  if(u.sourceText!==undefined){e.sourceText=u.sourceText;e.fragmentStart=u.start;if(u.start)e.classList.add('continued-verse');}
+}return e};
 Object.assign(inkTools6,{underline:['Unterstrich',2],wave:['Welle',2],circle:['Kreis',2],free:['Freihand',2]});
 inkRenderSheet6=function(sheet){if(!sheet.isConnected||!sheet.offsetWidth)return;sheet.classList.add('ink-sheet');let b=inkBox6(sheet),svg=inkLayer6(sheet);svg.setAttribute('viewBox',`0 0 ${b.w} ${b.h}`);svg.replaceChildren();for(let e of inkVerses6(sheet)){for(let s of inkFor6(e.dataset.inkKey)){if(s.version!==primary)continue;if(s.semantic){a8Draw(svg,s,e,b);continue}if(s.key===e.dataset.inkKey&&inkExact6(s,e,b))inkPath6(svg,s,a8OldPoints(s,e,b,true));else{let c=inkFirst6(e,b),tag=document.createElementNS(inkNS6,'text');tag.setAttribute('x',String(Math.max(4,c.x-15)));tag.setAttribute('y',String(c.y+10));tag.setAttribute('fill','#a78245');tag.setAttribute('font-size','12');tag.textContent='✎';svg.append(tag)}}}};
 function a8Correct(s,k){let [id,c,n]=k.split(':'),row=page==='read'&&pos.id===id&&pos.c===+c?$('v'+n):null,e=row?.querySelector('.vtext')||[...document.querySelectorAll('[data-ink-key]')].find(x=>x.dataset.inkKey===k);let t=e&&a8Text(e);if(!t||s.version!==primary){alert('Öffne den gewünschten Vers in der Originalübersetzung und korrigiere dort die Markierung.');return}let q=prompt('Welche Wörter sollen markiert werden? Bitte exakt aus diesem Text übernehmen:\n'+t.text,s.semantic?.targets?.find(a=>a.key===k)?.ranges?.[0]?.quote||'');if(!q)return;let start=t.text.indexOf(q);if(start<0||t.text.indexOf(q,start+1)>=0){alert('Text nicht eindeutig gefunden. Bitte einen längeren, eindeutigen Ausschnitt eingeben.');return}let mode=prompt('Art: highlight = Marker, underline = Unterstrich, wave = Welle, circle = Kreis',s.semantic?.mode|| (s.tool==='marker'?'highlight':'underline'));if(!['highlight','underline','wave','circle'].includes(mode))return;inkHist6();ink6=ink6.map(x=>x.id===s.id?{...x,kind:'text',semantic:{schema:1,mode,targets:[...(s.semantic?.targets||[]).filter(a=>a.key!==k),{key:k,text:t.text,ranges:[{start,end:start+q.length,quote:q}]}]}}:x);inkSave6();if(page==='docread')wl7Read();if($('dialog')?.open)$('dialog').close()}
@@ -27,4 +59,4 @@ inkRefreshStudy6=function(){if(page!=='read')return;for(let row of document.quer
 const a8DocRead=wl7Read;wl7Read=function(n){a8DocRead(n);for(let e of document.querySelectorAll('.wl7-prose[data-ink-key]'))a8StudyText(e,e.dataset.inkKey,'doc7')};
 let a8Raf=0;function a8RefreshLater(){cancelAnimationFrame(a8Raf);a8Raf=requestAnimationFrame(()=>{if(page==='read')inkRefreshStudy6();else if(page==='docread')for(let e of document.querySelectorAll('.wl7-prose[data-ink-key]'))a8StudyText(e,e.dataset.inkKey,'doc7')})}window.addEventListener('resize',a8RefreshLater);$('font').addEventListener('click',a8RefreshLater);document.fonts?.ready.then(a8RefreshLater);
 
-inkDrawDraft6=function(){let d=inkDraft6;if(!d)return;inkRenderSheet6(d.sheet);let svg=inkLayer6(d.sheet);if(d.tool==='eraser'){if(!d.hit.size)return;svg.replaceChildren();let b=inkBox6(d.sheet);for(let e of inkVerses6(d.sheet))for(let s of inkFor6(e.dataset.inkKey)){if(d.hit.has(s.id)||s.version!==primary)continue;if(s.semantic)a8Draw(svg,s,e,b);else if(s.key===e.dataset.inkKey&&inkExact6(s,e,b))inkPath6(svg,s,a8OldPoints(s,e,b,true))}return}inkPath6(svg,d,d.points.map(p=>[p[0]+d.origin.x,p[1]+d.origin.y]))};
+inkDrawDraft6=function(){let d=inkDraft6;if(!d)return;let svg=inkLayer6(d.sheet);if(d.tool==='eraser'){if(!d.hit.size)return;svg.replaceChildren();let b=inkBox6(d.sheet);for(let e of inkVerses6(d.sheet))for(let s of inkFor6(e.dataset.inkKey)){if(d.hit.has(s.id)||s.version!==primary)continue;if(s.semantic)a8Draw(svg,s,e,b);else if(s.key===e.dataset.inkKey&&inkExact6(s,e,b))inkPath6(svg,s,a8OldPoints(s,e,b,true))}return}d.draftPath?.remove();inkPath6(svg,d,d.points.map(p=>[p[0]+d.origin.x,p[1]+d.origin.y]));d.draftPath=svg.lastElementChild};
