@@ -35,6 +35,7 @@ with sync_playwright() as p:
     assert pg.locator('#bookPreview .ink-layer path').count()==0
     pg.wait_for_function('!personalStore.dirty');pg.reload();pg.wait_for_function('WL7.ready')
     assert pg.evaluate("JSON.stringify(ink6)")==stored
+    pg.evaluate("go('library')")
     # A long editorial paragraph crossing pages must retain every UTF-16 offset.
     geometry=pg.evaluate("""async()=>{const text=('Ähre, Öl und Wort: '+String.fromCodePoint(0x1f331)+' lange Wörter in einer Studienausgabe. ').repeat(130);
     await wl7Import(new File([JSON.stringify({works:[{id:'lang',title:'Buchsatzprobe',chapters:[{id:'1',sections:[{id:'1',text}]}]}]})],'probe.json'));

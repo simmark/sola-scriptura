@@ -113,6 +113,7 @@ function checkBackupShape(o) {
   }
   for(const [key,note] of Object.entries(o.notes)){
     if(!/^\w+:\d+:\d+$/.test(key)||!record(note)||note.note!==undefined&&typeof note.note!=='string')fail();
+    if(note.tags!==undefined&&(!Array.isArray(note.tags)||note.tags.some(t=>typeof t!=='string')))fail();
     if(note.color&&!['yellow','green','blue','pink'].includes(note.color))fail();
   }
   for(const stroke of o.ink6||[]){

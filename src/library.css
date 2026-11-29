@@ -26,3 +26,6 @@
 .r5-sheet .bv.rich-paragraph {display:block;}
 [data-rich-body] {white-space:pre-wrap;}
 [data-rich-body][role="heading"] {font-weight:700;}
+.memo-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;margin:10px 0;}
+.memo-fields input {width:100%;margin-top:4px;}
+#noteResults details {padding-top:8px;}

@@ -25,6 +25,7 @@ def run(private):
         pg.reload();pg.wait_for_function('WL7.ready')
         assert pg.evaluate("WL7.docs.some(d=>d.chapters.some(c=>c.sections.some(s=>s.title==='Redaktioneller Test')))")
         if not private:
+            pg.evaluate("go('library')")
             pg.locator('.wl7-upload input').set_input_files({'name':'Duplikat.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
             pg.wait_for_function("document.getElementById('wl7Message').textContent.includes('bereits vorhanden')")
             pg.evaluate("wl7Enter('doc7_test_werk',1,1)")
