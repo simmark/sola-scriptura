@@ -1,0 +1,20 @@
+name: Review checks
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python tools/build.py
+          git diff --exit-code -- index.html
+          for f in src/*.js sw.js; do node --check "$f" || exit 1; done
+          python tests/check_assets.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/run_review.py

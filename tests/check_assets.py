@@ -24,3 +24,9 @@ for path in re.findall(r"'(\./[^']*)'",sw.split('];',1)[0]):
     assert (root/path).exists(), path
 assert (root/'LICENSE.txt').is_file()
 print('PWA asset integrity: OK')
+from ast import literal_eval
+shell=literal_eval(re.search(r'const SHELL=(\[.*?\]);',sw).group(1))
+refs=set(re.findall(r'(?:src|href)="(\./[^"]+)"',index))
+assert refs|{icon['src'] for icon in manifest['icons']} <= set(shell)
+assert {'./','./index.html'}<=set(shell)
+assert manifest['scope']=='./' and manifest['start_url'] in shell
