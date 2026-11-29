@@ -48,7 +48,7 @@ async function openVerseFocus(key,panel=false){
     const prior={x:$('bookPreview').scrollLeft,ink:inkMode6,palette:paletteView,tool:inkPrefs6.tool,slot:inkPrefs6.slot9,
       mode:T9.mode,focus:document.activeElement,scroll:readerScrollSurface().scrollY??readerScrollSurface().scrollTop};
     verseFocus={key,group:studyID(),zoom:1,sheet:null,prior,d,panel:false};
-    const controls=studyElement('nav',undefined,'vf-controls');
+    const controls=studyElement('div',undefined,'vf-controls');controls.setAttribute('role','toolbar');controls.setAttribute('aria-label','Fokuswerkzeuge');
     controls.append(studyButton('Notizen & Verweise',()=>focusInspector(!verseFocus.panel)),
       studyButton('Neue Handschrift',()=>{verseFocus.group=studyID();inkMode6=true;inkTool6('free');studySaveStatus('Neue Handschriftgruppe');}),
       studyButton('Stifte',()=>{inkMode6=!inkMode6;inkToolbar6();}),
