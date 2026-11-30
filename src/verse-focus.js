@@ -5,7 +5,7 @@ let lastVerseTap=null;
 
 function studyDialog(id,title){
   let d=$(id);
-  if(!d){d=studyElement('dialog');d.id=id;d.className='study-dialog';document.body.append(d);}
+  if(!d){d=studyElement('dialog');d.id=id;d.className=id.startsWith('inductive-')?'study-dialog inductive-dialog':'study-dialog';document.body.append(d);}
   d.replaceChildren();
   const header=studyElement('div',undefined,'study-dialog-head');
   const heading=studyElement('h2',title);heading.id=id+'-heading';
@@ -64,7 +64,7 @@ async function openVerseFocus(key,panel=false){
     grid.append(work,inspector);d.append(controls,grid);
     verseFocus.sheet=paper;
     d.showModal();
-    inkMode6=true;t9Mode('navigate');inkTool6('free');paletteView='compact';inkToolbar6();
+    inkMode6=true;t9Mode(inductiveProject()&&induction.palette?'select':'navigate');inkTool6('free');paletteView='compact';inkToolbar6();
     d.append($('inkToolbar6'));
     installStudyLasso(work);inkWire6(work);zoomVerseFocus(1);inkRenderSheet6(paper);renderFocusInspector();
     focusInspector(panel||innerWidth>=1000);
@@ -105,10 +105,12 @@ function renderFocusInspector(){
   const suggest=studyElement('label',' Formvorschläge bei Fineliner');
   const check=studyElement('input');check.type='checkbox';check.checked=!!verseFocus.suggest;
   check.onchange=()=>{verseFocus.suggest=check.checked;renderFocusInspector();};suggest.prepend(check);
+  if(inductiveProject())tools.append(studyButton('Studienwerkzeuge',()=>openInductiveWorkbench(key)));
   el.append(tools,suggest);
-  if(notes[key]?.note)el.append(studyElement('p',notes[key].note,'vf-legacy-note'));
+  if(!inductiveProject()&&notes[key]?.note)el.append(studyElement('p',notes[key].note,'vf-legacy-note'));
   if(verseFocus.suggest){const last=inkFor6(key).filter(s=>!s.semantic).at(-1);if(last)renderShapeSuggestion(last,el);}
   inkNotes6(key,el);renderStudyCards(key,el,false);
+  if(inductiveProject()&&studyFilters.comments)renderInductiveEntries(key,el);
 }
 function renderStudyCards(key,el,allowFocus=true){
   const rows=[...studyRows(key,'comment'),...studyRows(key,'xref')].sort((a,b)=>(b.updated||0)-(a.updated||0));

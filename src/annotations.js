@@ -79,9 +79,10 @@ function a8Shapes(s,e,b){
   }
   return out;
 }
-function a8Draw(svg,s,e,b){for(let a of a8Shapes(s,e,b))inkPath6(svg,{...s,tool:s.semantic.mode==='highlight'?'marker':'pen'},a.pts,a.width)}
+function a8Draw(svg,s,e,b){if(s.semantic.mode==='inductive'){drawInductiveAnnotation(svg,s,e,b);return;}for(let a of a8Shapes(s,e,b))inkPath6(svg,{...s,tool:s.semantic.mode==='highlight'?'marker':'pen'},a.pts,a.width)}
 const a8OldFor=inkFor6;inkFor6=function(k){return ink6.filter(s=>s.key===k||s.semantic?.targets?.some(t=>t.key===k))};
 const a8OldPoints=inkPoints6;inkPoints6=function(s,e,b,exact){if(e.closest('.vf-sheet')&&s.geometry?.focus&&!s.semantic)return stageInkPoints(s).map(p=>[p[0]+(s.display?.x||0),p[1]+(s.display?.y||0)]);
+if(s.semantic?.mode==='inductive')return inductiveFragments(s,e,b).flatMap(r=>[[r.x+r.w/2,r.y+r.h/2],[r.x+r.w/2,r.y-2],[r.x+r.w/2,r.y+r.h+2]]);
 if(s.semantic)return a8Shapes(s,e,b).flatMap(a=>a8Samples(a.pts));return exact?a8OldPoints(s,e,b,true):[]};
 const a8Unit=unit5;unit5=function(u){let e=a8Unit(u);if(u.kind==='verse'){
   e.dataset.a8Length=u.text.length;

@@ -35,7 +35,10 @@ async function studyRender(scope='range',annotated=true){
     try{
       const keys=scopeStudyKeys(selected.flatMap(p=>p.units.flat())), sheets=[],shown=new Set(), unresolved=new Map();
       for(const {units,index} of selected){
-        const sheet=filled5(units,index);
+        const exportedUnits=annotated?units:units.map(column=>column.filter(unit=>unit.kind!=='inductive-heading')
+          .map(unit=>unit.inductiveHeading?{...unit,inductiveHeading:''}:unit));
+        const sheet=filled5(exportedUnits,index);
+        sheet.querySelectorAll('.p9-selected').forEach(verse=>{verse.classList.remove('p9-selected');verse.removeAttribute('aria-pressed');});
         sheet.classList.add('study-output-page');
         stage.append(sheet);
         if(annotated){
@@ -60,7 +63,7 @@ function addStudyAppendix(stage,sheets,keys,shown,blocks){
   for(const key of keys){
     const missing=studyFilters.ink?[...groupInk(key).values()].filter(group=>group.some(s=>!shown.has(s.id))):[];
     const comments=studyFilters.comments?studyRows(key,'comment'):[], own=studyFilters.personal?studyReferenceTopics(key):[];
-    const note=studyFilters.comments?notes[key]?.note:'';
+    const note=studyFilters.comments&&!inductiveProject()?notes[key]?.note:'';
     if(!missing.length&&!comments.length&&!own.length&&!note)continue;
     for(const group of missing){
       const p=studyElement('section',undefined,'study-appendix-item');
@@ -70,6 +73,7 @@ function addStudyAppendix(stage,sheets,keys,shown,blocks){
     for(const comment of comments)blocks.push(studyAppendixText(ref(key)+' · '+(comment.title||comment.category),comment.text));
     if(own.length)blocks.push(studyAppendixText(ref(key)+' · Parallelstellen',own.map(topic=>referenceTopicLabel(topic)+' · '+topic.targets.map(labelStudyTarget).join(', ')).join('\n')));
   }
+  appendInductiveAppendix(blocks,keys);
   let pageNode;
   function newPage(){
     const sheet=studyElement('article',undefined,'study-output-page study-appendix');
@@ -240,7 +244,7 @@ function openStudyExport(){
         if(!studyLayer||opt.has('snapshots')){
           const editionId='import-'+studyRevision(JSON.stringify([primary,pos.id,data.keys,data.layout,opt.has('snapshots')])).split(':')[1];
           data.objects.push({id:editionId,type:'edition',title:'Export · '+B[pos.id].name,version:primary,
-            book:pos.id,chapter:pos.c,layout:data.layout,keys:[...render.keys],pages:opt.has('snapshots')?await freezeStudyPages(render):[],renderer:'13.1',created:0});
+            book:pos.id,chapter:pos.c,layout:data.layout,keys:[...render.keys],pages:opt.has('snapshots')?await freezeStudyPages(render):[],renderer:'14.0',created:0});
         }
         saveFile('Sola-Studienseiten.json',JSON.stringify(data,null,2));
         message.textContent='Editierbare Studienseiten erstellt';return;
@@ -278,7 +282,7 @@ function studyEditionDialog(){
     const l=studyElement('label');l.append(input,document.createTextNode(' '+label));filters.append(l);
   }
   d.append(filters,studyElement('p',active?'Aktiv · '+active.title:'Standardausgabe','muted'));
-  if(active)d.append(studyButton('Persönliche Ausgabe verlassen',()=>{studyLayer='';d.close();if(page==='book')bookReader();else inkRefresh6();}));
+  if(active)d.append(studyButton('Persönliche Ausgabe verlassen',()=>{studyLayer='';set('inductiveProject','');d.close();if(page==='book')bookReader();else inkRefresh6();}));
   for(const row of studyObjects.values()){
     if(row.type!=='edition')continue;
     const card=studyElement('section',undefined,'study-card');
@@ -301,7 +305,7 @@ function studyEditionDialog(){
         if(model.sheets.length>300)throw Error('Bitte einen kleineren Seitenbereich wählen.');
         const id=studyID(),row={id,type:'edition',title,version:primary,book:pos.id,chapter:pos.c,layout:studyLayout(),
           keys:[...model.keys],pages:await freezeStudyPages(model),
-          revisions:r5.chapters.map(c=>[c.c,studyRevision(c.vs.map(v=>v.text).join('\n'))]),renderer:'13.1',created:Date.now()};
+          revisions:r5.chapters.map(c=>[c.c,studyRevision(c.vs.map(v=>v.text).join('\n'))]),renderer:'14.0',created:Date.now()};
         checkStudyObjects([row]);await cloneStudyLayer(row);
         d.close();studyEditionDialog();
       }catch(error){status.textContent=error.message;}
@@ -326,6 +330,7 @@ function studyEditionDialog(){
   d.append(input,status);d.showModal();
 }
 function openPersonalEdition(row){
+  set('inductiveProject','');
   if(row.version==='doc7'&&wl7Doc(row.book)){
     for(const key of studyLayoutFields)if(row.layout?.[key]!==undefined)bookPrefs[key]=row.layout[key];
     studyLayer=row.id;wl7Enter(row.book,row.chapter||1,1,'book');return;
