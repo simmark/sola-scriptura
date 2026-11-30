@@ -46,12 +46,14 @@ inkToolbar6 = function() {
   if(paletteView==='expanded')renderFullPalette();else preparePalette();
   const panel = $('inkToolbar6');
   if(page==='book' && panel.hidden && P9.selectedVerse){
-    const actions= [['Notiz',openSelectedNote],['Vers bearbeiten',()=>openVerseFocus(P9.selectedVerse)],['Studium',studySelectedVerse]];
+    const note=inductiveProject()?()=>editStudyObject('comment',P9.selectedVerse):openSelectedNote;
+    const actions= [['Notiz',note],['Vers bearbeiten',()=>openVerseFocus(P9.selectedVerse)],['Studium',studySelectedVerse]];
     if(studyReferenceRows(P9.selectedVerse).length)actions[2]=['Verweise',()=>openStudyMargin(P9.selectedVerse)];
     for(const [label,action] of actions){
       const button=document.createElement('button');button.className='verse-action';button.textContent=label;button.onclick=action;$('p9Launcher').append(button);
     }
   }
+  document.body.classList.toggle('inductive-selecting',!panel.hidden&&!!inductiveProject()&&induction.palette&&T9.mode==='select');
   if (panel.hidden) {
     paletteView = 'closed';
     if (focused && page === 'book') document.querySelector('.p9-launch-pen')?.focus({preventScroll:true});
@@ -69,6 +71,8 @@ inkToolbar6 = function() {
       '<div class="dock-zoom"><button aria-label="Zoom verkleinern" onclick="inkZoom6(inkPrefs6.zoom/1.25);inkToolbar6()">−</button><output>'+Math.round(inkPrefs6.zoom*100)+' %</output><button aria-label="Zoom vergrößern" onclick="inkZoom6(inkPrefs6.zoom*1.25);inkToolbar6()">+</button></div>');
     panel.scrollTop = scroll;
   }
+  panel.classList.toggle('inductive-dock',!!inductiveProject()&&induction.palette);
+  if(inductiveProject())decorateInductivePalette(panel,stripOffsets[0]);
   if (focused) [...panel.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')===focused)?.focus({preventScroll:true});
 };
 

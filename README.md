@@ -1,6 +1,16 @@
-# Sola Scriptura – Studienbibliothek 13.1 RC
+# Sola Scriptura – Studienbibliothek 14.0
 
 Die Webapp verbindet Bibelstudium, Buchleser, Handschrift und eine lokale theologische Bibliothek. Der Einstieg ist `index.html`. In der Bibliothek öffnet **Im Buch weiterlesen** den Leser. Der Stift am unteren Rand öffnet die Werkzeuge. **Werk importieren** nimmt Werk-JSON, ConfConv-JSON oder WordPress-WXR entgegen.
+
+## Induktives Bibelstudium
+
+Unter **Induktiv → Neues Studienprojekt** einen Arbeitsbereich und eine Startstelle wählen. In der Symbolpalette ein Symbol auswählen, dann Wörter antippen oder überstreichen und **Markieren** wählen. Über **Wörter / Zeichen** lässt sich die Präzision wechseln. Mit **↔** wechselt die Palette zwischen Auswählen und Scrollen. **✎** öffnet die vertrauten Stifte für Freihand und Randnotizen.
+
+Über **Studienwerkzeuge** lassen sich Kapitelthemen, persönliche Zwischenüberschriften, W-Fragen, Beobachtungen, Auslegung, Vergleich, Gegensatz, Schlussfolgerung und Anwendung am jeweiligen Vers speichern. **Studienlisten** sammelt bestätigte Symbolmarkierungen projektweit und kann sie in eine bearbeitbare Liste übernehmen. Die Versnummern führen zur Fundstelle. **Themenregister** durchsucht die Projekte auch über Buchgrenzen hinweg.
+
+Die **Symbolbibliothek** bietet eigene Vektorformen, kombinierbare Pfade, handgezeichnete Symbole und projektspezifische Favoriten. Die Schlüsselwortsuche kann ähnliche Formen, hinterlegte Synonyme, vorhandene Strong-Zuordnungen und Fürwörter im Kontext vorschlagen. Erst **Auswahl bestätigen** speichert Markierungen. Vor der Suche in der ganzen Bibel können die Texte der gewählten Übersetzung unter **Offline** heruntergeladen werden.
+
+Projekte haben eigene Annotationen, Kommentare, Verweise und Themenlisten. **Buchansicht** wechselt zur Standardebene. **Studienpaket exportieren** speichert das editierbare Projekt inklusive Symbolbibliothek und Versbezügen. Der Seitenausgabedialog erzeugt PDF, PNG, JPEG und SVG einschließlich der sichtbaren Ebenen. A4/A5, Einzel-/Doppelseite, Fließtext, Schriftgröße und Schreibrand werden weiterhin im Buchleser eingestellt.
 
 ## Verse Focus Studio
 

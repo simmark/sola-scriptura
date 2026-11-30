@@ -35,6 +35,8 @@ async function startReader(){
     storageWarning('Lokale Daten konnten nicht vollständig geöffnet werden. '+error.message);
   }
   try{await wl7Init();}catch(error){storageWarning('Bibliothek konnte nicht geladen werden. '+error.message);}
+  const project=studyObjects.get(get('inductiveProject',''));
+  if(project?.type==='inductive-project')activateInductiveProject(project,false);
   document.body.inert=false;
   if(!get('v2Started',false)){pos={id:'John',c:1};set('pos',pos);set('v2Started',true);}
   routeReady=true;

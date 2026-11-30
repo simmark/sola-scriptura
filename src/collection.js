@@ -41,22 +41,22 @@ function drawNotes(){
   const keys=new Set([...Object.keys(notes),...byKey.keys(),...[...studyObjects.values()].map(r=>r.ownerKey).filter(Boolean)]);
   const out=$('noteResults');out.replaceChildren();let count=0;
   for(const k of keys){
-    const n=notes[k]||{},strokes=byKey.get(k)||[];
-    const comments=studyRows(k,'comment'),links=studyRows(k,'xref').filter(r=>r.ownerKey===k),objects=[...comments,...links];
-    const types={text:!!n.note,star:n.star,color:n.color,ink:strokes.length,comment:comments.length,xref:links.length};
-    if(!notes[k]&&!strokes.length&&!objects.length)continue;
+    const baseNote=!inductiveProject()&&notes[k],n=baseNote||{},strokes=byKey.get(k)||[];
+    const comments=studyRows(k,'comment'),links=studyRows(k,'xref').filter(r=>r.ownerKey===k),entries=studyRows(k,'inductive-entry'),objects=[...comments,...links,...entries];
+    const types={text:!!n.note,star:n.star,color:n.color,ink:strokes.length,comment:comments.length+entries.length,xref:links.length};
+    if(!baseNote&&!strokes.length&&!objects.length)continue;
     if(f.source&&k.split(':')[0]!==f.source||f.type&&!types[f.type]||f.notebook&&n.notebook!==f.notebook&&!objects.some(r=>r.notebook===f.notebook)||f.tag&&!n.tags?.includes(f.tag)&&!objects.some(r=>r.tags?.includes(f.tag)))continue;
     if(f.color&&n.color!==f.color&&!strokes.some(s=>s.color===f.color))continue;
     if(f.since&&Math.max(n.updated||0,...strokes.map(s=>s.created||0),...objects.map(r=>r.updated||0))<Date.now()-Number(f.since)*86400000)continue;
     count++;
     const entry=document.createElement('article');entry.className='panel';
-    const title=document.createElement('h3');title.textContent=ref(k)+(n.star?' ★':'');entry.append(title);
+    const title=document.createElement('h3');title.textContent=inductiveRef(k)+(n.star?' ★':'');entry.append(title);
     if(n.notebook||n.tags?.length){const meta=document.createElement('small');meta.textContent=[n.notebook,...(n.tags||[]).map(t=>'#'+t)].filter(Boolean).join(' · ');entry.append(meta);}
     if(n.note||n.text){const para=document.createElement('p');para.textContent=n.note||n.text;entry.append(para);}
     const bar=document.createElement('div');bar.className='tools';entry.append(bar);
     function action(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b);}
-    action('Zur Quelle',()=>{const [id,c,v]=k.split(':');openAt(id,+c,+v);});
-    if(notes[k]){
+    action('Zur Quelle',()=>{const [id,c,v]=k.split(':');openAt(id,+c,+v||1);});
+    if(baseNote){
       action('Bearbeiten',()=>verseDialog(k,n.text||''));
       action('Eintrag löschen',()=>{if(confirm('Textnotiz, Lesezeichen und Versfarbe für '+ref(k)+' löschen?')){delete notes[k];set('notes',notes);collection();}});
     }
@@ -65,6 +65,7 @@ function drawNotes(){
       details.append(sum);details.ontoggle=()=>{if(details.open&&details.children.length===1)inkNotes6(k,details);};entry.append(details);
     }
     if(objects.length)renderStudyCards(k,entry,false);
+    if(entries.length)renderInductiveEntries(k,entry);
     out.append(entry);
   }
   $('noteCount').textContent=count+(count===1?' Stelle':' Stellen');

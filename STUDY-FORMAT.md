@@ -32,3 +32,12 @@ Exportierte Wortanker enthalten begrenzten Quellkontext. Vollständige Seitenbil
 2. Bei identischer Origin und identischem Browserprofil liest Version 13 die vorhandenen Stiftzüge direkt. Eine frühere localStorage-Installation ohne neue Stiftdatenbank wird mit der bisherigen transaktionalen Migration eingelesen.
 3. Bei einem Wechsel zwischen Standalone-Datei, Vorschau, lokaler PWA und GitHub Pages die Sicherung importieren. Bibelmodule bei Bedarf erneut bereitstellen.
 4. In **Buch → Studienbibeln & Import** einzelne Studienseiten importieren. Bei einer Fehlermeldung während der Speicherung bleiben die aktuellen Striche im Arbeitsspeicher und können über die Rettungssicherung exportiert werden.
+
+
+## Induktive Projekte, Version 14.0
+
+Das Studienpaket behält den Container `sola-scriptura-study`, Schema 1. Datensätze in `objects` unterscheiden Projekte (`inductive-project`), wiederverwendbare Symbole (`inductive-symbol`), strukturierte Einträge (`inductive-entry`) und Listen (`inductive-list`). Die Projekt-ID ist die `layer`- beziehungsweise `studyLayer`-Eigenschaft. Ein Kapitelthema verwendet einen Abschnittsschlüssel mit Versnummer 0. Listen können auf mehrere Bücher, einen semantischen Anker und eine Handschriftgruppe verweisen.
+
+Symbolmarkierungen bleiben Stiftobjekte mit `semantic.mode: inductive`. Ihre separaten Zielbereiche enthalten Quelltext, UTF-16-Offsets und Kontext. Die Vektorpfade werden in einem normierten 100 × 100-Koordinatenraum gespeichert. Die Markierung enthält eine Kopie der verwendeten Symbolversion. Spätere Änderungen der Palette ändern bereits gesetzte Markierungen nicht. Bibliotheksexport und -import verwenden `sola-symbol-library`, Schema 1.
+
+Die Komplettsicherung (Schema 13) umfasst dieselben Stiftobjekte und projektbezogenen Daten. Der PDF-/Bildexport übernimmt die sichtbaren Ebenen der betroffenen Seiten sowie zugehörige Studiennotizen und Listeneinträge im Anhang.

@@ -1,0 +1,71 @@
+/* Copyright © 2026 Simon Mark – Sola Scriptura. All rights reserved. */
+.inductive-hero {
+  --study-field: #213b33;
+  color: #fff7e8;
+  background: var(--study-field);
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+  padding: clamp(20px, 5vw, 54px);
+  border-radius: 18px;
+}
+.inductive-hero h1 {font-family: Georgia,serif; font-size: clamp(2rem,5vw,3.65rem); line-height:1.06; margin: .38em 0; color:inherit}
+.inductive-hero p {margin:0 0 1rem}
+.inductive-hero button.primary {background:#f5e4bc;color:#223a31;border-color:#f5e4bc}
+.inductive-eyebrow {font-size:.75rem;font-weight:650;letter-spacing:.08em;line-height:1.4}
+.inductive-hero-legend {display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#7e9083;border:1px solid #7e9083;border-radius:12px;overflow:hidden}
+.inductive-hero-legend div {display:grid;justify-items:center;gap:8px;padding:12px 4px;background:#fff8e9;color:#223a31;font-size:.73rem;text-align:center}
+.inductive-glyph {width:32px;height:30px;overflow:visible;flex:none;pointer-events:none}
+.inductive-home-projects {margin-block:1.65rem}
+.inductive-project-card {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:16px;background:var(--card,var(--bg))}
+.inductive-project-card h3 {margin:.25em 0}
+.inductive-project-card p {margin:.25em 0}
+.inductive-actions,.inductive-search-options,.inductive-layers {display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.inductive-book-bar {display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;margin:0 0 7px;border-bottom:1px solid var(--line)}
+.inductive-book-bar strong {flex:1 1 8rem;overflow-wrap:anywhere}
+.inductive-book-bar button,.inductive-shortcut {padding:5px 8px;min-height:32px}
+.inductive-chapter-heading {color:var(--ink);font-family:Georgia,serif;font-size:1.1em;font-weight:normal;letter-spacing:0;text-transform:none;margin-inline-start:.7em;overflow-wrap:anywhere}
+.inductive-section-heading {font-family:Georgia,serif;font-size:1em;line-height:1.25;letter-spacing:0;break-after:avoid;margin:.5em 0 .2em;overflow-wrap:anywhere}
+.inductive-dock .inductive-dock-line {flex-wrap:nowrap;gap:3px}
+.inductive-dock .inductive-strip {min-width:36px;flex:1;overflow-x:auto}
+.inductive-dock .inductive-text-control,.inductive-dock .inductive-apply {width:auto;flex:1 1 auto;min-width:0;padding-inline:4px;white-space:nowrap;font-size:.8rem}
+.inductive-dock .inductive-apply {color:var(--accent,var(--ink));font-weight:650}
+.inductive-dock .inductive-dock-line button:disabled {opacity:.5}
+.inductive-dialog {width:min(820px,calc(100% - 1.25rem));overscroll-behavior:contain}
+.inductive-dialog input:not([type=checkbox],[type=radio],[type=color],[type=range]),.inductive-dialog textarea,.inductive-dialog select {max-width:100%;min-width:0}
+.inductive-dialog fieldset {border:1px solid var(--line);border-radius:10px}
+.inductive-dialog label:has(input[type=checkbox]) {display:inline-flex;align-items:center;gap:.35rem;margin:0}
+.inductive-study-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-block:14px}
+.inductive-step,.inductive-entry,.inductive-hit {border:1px solid var(--line);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.inductive-step h3 {font-family:Georgia,serif;margin:.15em 0 .65em}
+.inductive-entry {margin-block:8px}
+.inductive-entry p,.inductive-list-items p {white-space:pre-wrap}
+.inductive-entry p {margin:.25em 0 .55em}
+.inductive-symbol-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.symbol-tile {display:grid;grid-template-columns:36px 1fr;gap:3px;border:1px solid var(--line);border-radius:9px;padding:5px}
+.symbol-tile .inductive-symbol-button {grid-column:span 2;display:grid;place-items:center;gap:5px;min-height:68px;font-size:.85rem}
+.symbol-tile button {padding:5px}
+.inductive-editor-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+.inductive-drawing-pad {display:block;box-sizing:border-box;width:min(100%,265px);aspect-ratio:1;height:auto;border:1px solid #aeb3ab;border-radius:10px;touch-action:none;color:#20332b;background-color:#fbf8f0;background-image:linear-gradient(#e7e8de 1px,transparent 1px),linear-gradient(90deg,#e7e8de 1px,transparent 1px);background-size:20px 20px}
+.inductive-field-row {display:flex;flex-wrap:wrap;gap:8px}
+.inductive-field-row input[type=range] {width:110px}
+.inductive-list-items {padding-inline-start:1.7rem}
+.inductive-list-items li {padding:.65rem 0 .85rem;border-bottom:1px solid var(--line)}
+.inductive-list-comment,.inductive-hit-context {white-space:pre-wrap}
+.inductive-hit {display:flex;align-items:flex-start;gap:8px;margin-block:6px}
+.inductive-hit label:has(input[type=checkbox]) {display:grid;grid-template-columns:auto auto 1fr;flex:1}
+.inductive-hit input[type=checkbox] {width:auto}
+.inductive-hit-context {grid-column:2 / -1}
+.inductive-hit mark {background:#f5e4bc;color:#213b33;border-radius:2px}
+@media(max-width:680px) {
+  .inductive-hero {grid-template-columns:1fr}
+  .inductive-study-steps,.inductive-editor-grid {grid-template-columns:1fr}
+  .inductive-book-bar strong {order:-1;flex-basis:100%}
+}
+
+.inductive-underlay {position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;print-color-adjust:exact}
+.inductive-underlay ~ .sheet-columns,.inductive-underlay ~ .vf-verse {position:relative;z-index:1}
+.inductive-reading .r5-sheet .bv.p9-selected {background-color:transparent;box-shadow:none;text-decoration:none}
+
+.inductive-selecting #bookPreview .bv,.inductive-selecting .vf-verse {user-select:none;-webkit-user-select:none}

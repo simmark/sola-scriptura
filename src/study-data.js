@@ -88,7 +88,7 @@ initPersonalStore=async function(){
   return ready;
 };
 const snapshotStudyBase=c11Snapshot;
-c11Snapshot=function(){return {...snapshotStudyBase(),schema:13,studyObjects:[...studyObjects.values()]};};
+c11Snapshot=function(){return {...snapshotStudyBase(),schema:13,inductiveProjectId:inductiveProject()?.id||'',studyObjects:[...studyObjects.values()]};};
 
 function studyKey(key){return typeof key==='string'&&/^\w+:\d+:\d+$/.test(key);}
 function studySVG(value){
@@ -99,13 +99,14 @@ function checkStudyObjects(rows){
   if(!Array.isArray(rows)||rows.length>10000)throw Error('Unbekanntes Studienformat.');
   const seen=new Set();
   for(const row of rows){
-    if(!row||!['comment','xref','edition'].includes(row.type)||typeof row.id!=='string'||!/^[\w-]{1,140}$/.test(row.id)||seen.has(row.id))throw Error('Studien-ID ungültig oder doppelt.');
+    if(!row||!['comment','xref','edition',...inductiveTypes].includes(row.type)||typeof row.id!=='string'||!/^[\w-]{1,140}$/.test(row.id)||seen.has(row.id))throw Error('Studien-ID ungültig oder doppelt.');
     seen.add(row.id);
     for(const k of ['title','text','notebook','layer','version','category','inkGroup','anchorId','color']){
       if(row[k]!==undefined&&(typeof row[k]!=='string'||row[k].length>100000))throw Error('Textfeld ungültig.');
     }
     if(row.tags!==undefined&&(!Array.isArray(row.tags)||row.tags.some(t=>typeof t!=='string'||t.length>500)))throw Error('Schlagwörter ungültig.');
     if(row.type!=='xref'&&row.targets!==undefined)throw Error('Unerwartete Verweisziele.');
+    if(inductiveTypes.includes(row.type)){validateInductiveObject(row);continue;}
     if(row.type==='edition'){
       if(!Array.isArray(row.pages)||row.pages.length>300||!Array.isArray(row.keys)||!row.keys.every(studyKey))throw Error('Layoutprofil ungültig.');
       for(const p of row.pages){studySVG(p.svg);if(!['A4','A5'].includes(p.format)||!Number.isInteger(p.number)||(p.png!==undefined&&(typeof p.png!=='string'||p.png.length>8_000_000||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.png))))throw Error('Seitenformat ungültig.');}
@@ -122,11 +123,13 @@ function checkStudyObjects(rows){
 function scopeStudyKeys(units){return new Set(units.filter(u=>u.kind==='verse').map(u=>pos.id+':'+u.c+':'+u.number));}
 function studyExchange(keys,includePages=false,layer=studyLayer){
   const strokes=ink6.filter(s=>(s.studyLayer||'')===layer&&(keys.has(s.key)||s.semantic?.targets.some(t=>keys.has(t.key))));
-  const rows=[...studyObjects.values()].filter(row=>row.type==='edition'?row.id===layer:(row.layer||'')===layer&&keys.has(row.ownerKey));
+  const chapters=new Set([...keys].map(key=>key.replace(/:\d+$/,':0')));
+  const rows=[...studyObjects.values()].filter(row=>['edition','inductive-project'].includes(row.type)?row.id===layer:(row.layer||'')===layer&&
+    (['inductive-symbol','inductive-list'].includes(row.type)||keys.has(row.ownerKey)||row.type==='inductive-entry'&&chapters.has(row.ownerKey)));
   return {
-    format:'sola-scriptura-study',schema:1,renderer:'13.1',created:new Date().toISOString(),units:'CSS-px; UTF-16',
+    format:'sola-scriptura-study',schema:1,renderer:'14.0',created:new Date().toISOString(),units:'CSS-px; UTF-16',
     keys:[...keys],strokes,objects:rows.map(row=>row.type==='edition'&&!includePages?{...row,pages:[]}:row),
-    notes:Object.fromEntries(Object.entries(notes).filter(([key])=>keys.has(key)))
+    notes:studyObjects.get(layer)?.type==='inductive-project'?{}:Object.fromEntries(Object.entries(notes).filter(([key])=>keys.has(key)))
   };
 }
 function studyCanonical(row){
@@ -190,8 +193,10 @@ async function cloneStudyLayer(edition,sourceLayer=null){
   const keys=new Set(edition.keys), strokes=ink6.filter(s=>
     (sourceLayer===null ? (s.studyLayer||'')===studyLayer : s.studyLayer===sourceLayer) &&
     (keys.has(s.key)||s.semantic?.targets.some(t=>keys.has(t.key))));
-  const objects=[...studyObjects.values()].filter(r=>r.ownerKey&&keys.has(r.ownerKey)&&
-    (sourceLayer===null ? (r.layer||'')===studyLayer : r.layer===sourceLayer));
+  const chapters=new Set(edition.keys.map(key=>key.replace(/:\d+$/,':0')));
+  const objects=[...studyObjects.values()].filter(r=>(r.layer||'')===(sourceLayer??studyLayer)&&
+    (keys.has(r.ownerKey)||r.type==='inductive-entry'&&chapters.has(r.ownerKey)||
+      r.type==='inductive-list'&&r.items.some(i=>keys.has(i.key))));
   const idsMap=new Map();
   function idFor(id){
     if(!id)return id;
@@ -201,7 +206,10 @@ async function cloneStudyLayer(edition,sourceLayer=null){
   const db=await dbP;if(!db)throw Error('Lokaler Datenspeicher ist nicht verfügbar.');
   const tx=db.transaction('books','readwrite'),done=transactionDone(tx),store=tx.objectStore('books');
   const duplicates=strokes.map(s=>({...s,id:idFor(s.id),groupId:idFor(s.groupId),inkGroup:idFor(s.inkGroup),studyLayer:edition.id}));
-  const related=objects.map(row=>({...row,id:idFor(row.id),inkGroup:idFor(row.inkGroup),anchorId:idFor(row.anchorId),layer:edition.id}));
+  const related=objects.map(row=>({
+    ...row,id:idFor(row.id),inkGroup:idFor(row.inkGroup),anchorId:idFor(row.anchorId),layer:edition.id,
+    ...(row.items?{items:row.items.filter(i=>keys.has(i.key)).map(i=>({...i,anchorId:idFor(i.anchorId),inkGroup:idFor(i.inkGroup)}))}:{})
+  }));
   for(const s of duplicates)store.put(s,inkPrefix+s.id);
   for(const row of [...related,edition])store.put(row,studyPrefix+row.id);
   await done;

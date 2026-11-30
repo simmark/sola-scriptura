@@ -27,8 +27,8 @@ jobs:
         run: |
           mkdir -p _pages/src
           cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png LICENSE.txt THIRD-PARTY.md .nojekyll _pages/
-          cp src/{legacy,library,annotations,pen-dock,creeds,desktop,study}.css _pages/src/
-          cp src/{legacy,library,annotations,pen-dock,creeds,desktop,cloud,reader-tools,site-works,personal-store,collection,study-data,study-ink,verse-focus,study-references,study-export,start}.js _pages/src/
+          cp src/{legacy,library,annotations,pen-dock,creeds,desktop,study,inductive}.css _pages/src/
+          cp src/{legacy,library,annotations,pen-dock,creeds,desktop,cloud,reader-tools,site-works,personal-store,collection,study-data,study-ink,verse-focus,study-references,study-export,inductive-data,inductive-symbols,inductive-workspace,start}.js _pages/src/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _pages

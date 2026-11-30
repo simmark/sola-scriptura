@@ -4,7 +4,7 @@ const inkRange=IDBKeyRange.bound(inkPrefix,inkPrefix+'\uffff');
 const personalStore={db:null, written:new Map(), dirty:0};
 const restoreFields={recentQueries:'recentQueries',savedQueries:'savedQueries',notes:'notes',read:'read',pos:'pos',primary:'primary',secondary:'secondary',
   compare:'compare',bookPrefs:'bookPrefs5',places:'places5',ranges:'range5',tabs:'tabs5',
-  modules:'studyModules',studyNotes:'studyNotes',theme:'theme',fs:'fs',inkPrefs6:'inkPrefs6'};
+  modules:'studyModules',studyNotes:'studyNotes',theme:'theme',fs:'fs',inkPrefs6:'inkPrefs6',inductiveProjectId:'inductiveProject'};
 
 function transactionDone(tx) {
   return new Promise((resolve,reject)=>{
@@ -106,6 +106,7 @@ restoreAll5=async function(file) {
     const newObjects=o.schema===13?checkStudyObjects(o.studyObjects):[];
     const strokes=o.ink6===undefined?null:strokeIndex(o.ink6);
     const settings=Object.fromEntries(Object.entries(restoreFields).filter(([key])=>o[key]!==undefined).map(([key,localKey])=>[localKey,o[key]]));
+    if(!newObjects.some(row=>row.type==='inductive-project'&&row.id===settings.inductiveProject))settings.inductiveProject='';
     if(!confirm('Persönliche Daten durch diese Sicherung ersetzen? Vorher bei Bedarf den aktuellen Stand exportieren.'))return;
     await personalStore.tail;
     const db=await dbP;
@@ -143,6 +144,7 @@ function checkBackupShape(o) {
   for(const stroke of o.ink6||[]){
     if(!Array.isArray(stroke.points)||!stroke.points.every(p=>Array.isArray(p)&&p.length>=2&&p.every(Number.isFinite)))fail();
     if(typeof stroke.color!=='string'||!/^#[0-9a-f]{3,8}$/i.test(stroke.color))fail();
+    if(stroke.semantic?.mode==='inductive')validateInductiveSymbol(stroke.semantic.symbol);
     if(stroke.semantic && (!Array.isArray(stroke.semantic.targets)||stroke.semantic.targets.some(t=>
       typeof t.text!=='string'||typeof t.key!=='string'||!Array.isArray(t.ranges)||t.ranges.some(r=>
       !Number.isInteger(r.start)||!Number.isInteger(r.end)||r.start<0||r.end<=r.start||r.end>t.text.length||typeof r.quote!=='string'))))fail();

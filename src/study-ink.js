@@ -103,8 +103,10 @@ function inkNotes6(k,container){
       const variant=s.version===primary&&current&&!a8Target(s,current)?' · Zuordnung prüfen':'';
       const label=s.semantic.targets.filter(t=>t.key===k).flatMap(t=>t.ranges.map(r=>r.quote)).join(' · ');
       const row=studyElement('div',undefined,'vf-mark-row');
-      row.append(studyElement('span',(p9Names[s.tool]||s.tool)+' · '+label+variant));
-      row.append(studyButton('Original',()=>originalInk13([s])),studyButton('Wörter zuordnen',()=>a8Correct(s,k)),studyButton('Entfernen',()=>{
+      row.append(studyElement('span',(s.semantic?.symbol?.title||p9Names[s.tool]||s.tool)+' · '+label+variant));
+      if(s.semantic.mode==='inductive')row.append(studyButton('Weitere Vorkommen',()=>openKeywordSearch(s.semantic.symbol,k,s)));
+      else row.append(studyButton('Original',()=>originalInk13([s])),studyButton('Wörter zuordnen',()=>a8Correct(s,k)));
+      row.append(studyButton('Entfernen',()=>{
         if(confirm('Markierung entfernen?')){removeInk13(new Set([s.id]));row.remove();}
       }));
       details.append(row);
@@ -198,12 +200,25 @@ inkRenderSheet6=function(sheet){
   if(!sheet.isConnected||!sheet.offsetWidth)return;
   const b=inkBox6(sheet),svg=inkLayer6(sheet),drawn=new Set(),missing=new Set();
   sheet.classList.add('ink-sheet');svg.setAttribute('viewBox',`0 0 ${b.w} ${b.h}`);svg.replaceChildren();
+  sheet.querySelector(':scope > .inductive-underlay')?.remove();
+  let underlay;
+  function inkUnderText(){
+    if(!underlay){
+      underlay=inkSvg6(b.w,b.h);
+      underlay.classList.add('inductive-underlay');
+      sheet.prepend(underlay);
+    }
+    return underlay;
+  }
   const vers=inkVerses6(sheet);
   for(const e of vers){
     const key=e.dataset.inkKey;
     for(const s of inkFor6(key)){
       if(s.semantic){
-        if(studyFilters.marks&&s.version===primary&&a8Target(s,e))a8Draw(svg,s,e,b);
+        if(studyFilters.marks&&s.version===primary&&a8Target(s,e)){
+          const behind=s.semantic.mode==='inductive'&&s.semantic.symbol.placement==='behind';
+          a8Draw(behind?inkUnderText():svg,s,e,b);
+        }
         else if(studyFilters.marks&&s.version===primary)missing.add(key);
         continue;
       }
