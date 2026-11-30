@@ -251,6 +251,8 @@ def run_touch(browser, width,height,suffix):
     bounds=pg.evaluate("""()=>({dock:$('inkToolbar6').getBoundingClientRect().height,
       rows:$('inkToolbar6').querySelectorAll('.inductive-dock-line').length,overflow:document.documentElement.scrollWidth-innerWidth})""")
     assert bounds['rows']==2 and bounds['dock']<=120 and bounds['overflow']<=1,bounds
+    assert pg.locator('[data-ink-key="1Pet:5:5"]').evaluate(
+        "e=>getComputedStyle(e).webkitTapHighlightColor==='rgba(0, 0, 0, 0)'")
     pg.screenshot(animations='disabled',path=OUTPUT/f'1-Petrus-5-{suffix}-Lesen.png')
     pg.get_by_role('button',name='Studienwerkzeuge',exact=True).click()
     work=pg.locator('#inductive-workbench')

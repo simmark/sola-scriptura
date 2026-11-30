@@ -19,7 +19,7 @@
 | Bestehende Funktionen | Vollständige Regression mit 21 Testsuiten. Enthält Verse Focus, Maus- und Touchgesten, Offline-Update, Migration alter Sicherungen, linke/rechte Randspalten, Bibliothek, Glaubensbekenntnisse, SQLite und simulierte Cloud-Flows. |
 | Standalone-HTML | Separater Browserlauf über `file://` mit dem Psalm-2-Studienworkflow. PWA-Installation und Service Worker über den modularen HTTP-/HTTPS-Einstieg. |
 
-Die Sichtprüfung führte zu zwei Korrekturen. Die Markierlogik lässt Klicks auf Randverweise zur Vorschau durch. Beim Export entfernt die App die Auswahlfarbe des aktiven Verses. Das Ergebnis wurde anschließend erneut als PDF, PNG, JPEG und SVG kontrolliert.
+Die Markierlogik lässt Klicks auf Randverweise zur Vorschau durch. Im Symbolmodus leuchtet nur die gewählte Textauswahl auf. Beim Export entfernt die App die Auswahlfarbe des aktiven Verses. Das Ergebnis wurde anschließend erneut als PDF, PNG, JPEG und SVG kontrolliert.
 
 ## Technische Grenzen
 

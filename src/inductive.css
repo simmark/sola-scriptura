@@ -68,4 +68,4 @@
 .inductive-underlay ~ .sheet-columns,.inductive-underlay ~ .vf-verse {position:relative;z-index:1}
 .inductive-reading .r5-sheet .bv.p9-selected {background-color:transparent;box-shadow:none;text-decoration:none}
 
-.inductive-selecting #bookPreview .bv,.inductive-selecting .vf-verse {user-select:none;-webkit-user-select:none}
+.inductive-selecting #bookPreview .bv,.inductive-selecting .vf-verse {user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
